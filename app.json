@@ -1,25 +1,66 @@
 {
   "expo": {
-    "name": "kardly-tpl",
-    "slug": "kardly-tpl",
+    "name": "Kardly",
+    "slug": "kardly",
+    "scheme": "kardly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0E0F11",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0E0F11"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "app.kardly.wallet",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Kardly uses the camera to scan the barcode or QR code on your loyalty and membership cards.",
+        "NSPhotoLibraryUsageDescription": "Kardly lets you pick a photo of a card to read its barcode or use it as card artwork."
+      }
     },
     "android": {
+      "package": "app.kardly.wallet",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0E0F11",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": ["android.permission.CAMERA"],
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"],
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-sharing",
+      "expo-localization",
+      "expo-status-bar",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Kardly uses the camera to scan the barcode or QR code on your loyalty and membership cards.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kardly lets you pick a photo of a card to read its barcode or use it as card artwork.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
     }
   }
 }

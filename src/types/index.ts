@@ -1,0 +1,85 @@
+export type BarcodeFormat =
+  | 'qr'
+  | 'ean13'
+  | 'ean8'
+  | 'upc_a'
+  | 'upc_e'
+  | 'code128'
+  | 'code39'
+  | 'code93'
+  | 'itf14'
+  | 'itf'
+  | 'codabar'
+  | 'pdf417'
+  | 'aztec'
+  | 'datamatrix';
+
+export type BarcodeKind = 'linear' | 'matrix';
+
+export interface Card {
+  id: string;
+  name: string;
+  /** Barcode payload. For QR / matrix codes this is the encoded content. Null when the card has no code. */
+  barcodeValue: string | null;
+  barcodeFormat: BarcodeFormat | null;
+  categoryId: string;
+  color: string;
+  imageUri: string | null;
+  logoUri: string | null;
+  description: string | null;
+  notes: string | null;
+  isFavorite: boolean;
+  isDemo: boolean;
+  createdAt: number;
+  updatedAt: number;
+  lastUsedAt: number | null;
+}
+
+export type CardDraft = Omit<Card, 'id' | 'createdAt' | 'updatedAt' | 'lastUsedAt' | 'isDemo'> & {
+  isDemo?: boolean;
+};
+
+export interface Category {
+  id: string;
+  /** Built-in categories are translated via `key`; custom ones use `name`. */
+  key: string | null;
+  name: string;
+  icon: CategoryIconName;
+  color: string;
+  isCustom: boolean;
+  sortOrder: number;
+  createdAt: number;
+}
+
+export type CategoryIconName =
+  | 'shopping-bag'
+  | 'shopping-cart'
+  | 'coffee'
+  | 'shirt'
+  | 'sparkles'
+  | 'pill'
+  | 'dumbbell'
+  | 'plane'
+  | 'ticket'
+  | 'tag'
+  | 'heart'
+  | 'book'
+  | 'car'
+  | 'gift'
+  | 'star'
+  | 'briefcase';
+
+export type ThemePreference = 'system' | 'light' | 'dark';
+export type Language = 'en' | 'az' | 'tr';
+
+export type SortMode = 'recent' | 'alphabetical';
+
+export type AddMethod = 'scan' | 'photo' | 'manual' | 'custom';
+
+export interface BackupFile {
+  app: 'kardly';
+  version: 1;
+  exportedAt: string;
+  cards: (Card & { imageData?: string | null; logoData?: string | null })[];
+  categories: Category[];
+}
