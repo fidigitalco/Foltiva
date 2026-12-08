@@ -69,6 +69,20 @@ rejected when wrong; charset checks for Code 39/128, etc.) and renders with bwip
 to SVG, drawn black-on-white with spec-compliant quiet zones. Every supported format (and all demo cards) was verified by
 rendering the app's SVG to a bitmap and decoding it with ZXing.
 
+## Brand
+
+The logo is a "K" built from cards: a white card standing on edge and two emerald cards fanned out from it,
+the front one stacked over the back one. All variants come from one geometric definition in
+`scripts/generate-brand.py`, which writes the SVGs in `assets/brand/`:
+
+- `kardly-icon.svg`: rounded app tile, for docs and store listings
+- `kardly-icon-ios.svg`: full-bleed square (iOS applies its own corner mask)
+- `kardly-mark.svg` / `kardly-mark-mono.svg`: mark only, transparent, color and single-color
+- `android-foreground.svg` / `android-background.svg` / `android-monochrome.svg`: adaptive icon layers, mark inside the safe zone
+
+The app icon PNGs in `assets/` are rendered from these (the iOS icon is flattened to RGB, since App Store icons can't have alpha).
+In the app, `src/components/KardlyLogo.tsx` draws the same mark with react-native-svg.
+
 ## Known platform limitation
 
 Decoding barcodes **from a still photo** uses ML Kit on Android (all formats) but Apple's CIDetector on iOS, which only

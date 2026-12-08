@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <rect x="470" y="432" width="380" height="160" rx="54" transform="rotate(-42 520 512)" fill="#000" stroke="#000" stroke-width="48"/>
+    </mask>
+  </defs>
+  <g transform="translate(512 512) scale(1.0) translate(-512 -512) translate(-22 0)">
+    <rect x="268" y="232" width="160" height="560" rx="54" fill="#111214"/>
+    <g mask="url(#gap)"><rect x="470" y="432" width="380" height="160" rx="54" transform="rotate(42 520 512)" fill="#111214"/></g>
+    <rect x="470" y="432" width="380" height="160" rx="54" transform="rotate(-42 520 512)" fill="#111214"/>
+    
+  </g>
+</svg>

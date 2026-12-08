@@ -1,9 +1,10 @@
 import Constants from 'expo-constants';
-import { EyeOff, HardDrive, ScanLine, ShieldCheck, WalletCards, FileJson, type LucideIcon } from 'lucide-react-native';
+import { EyeOff, HardDrive, ScanLine, ShieldCheck, FileJson, type LucideIcon } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
+import { KardlyLogo } from '@/components/KardlyLogo';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { useT } from '@/hooks/useT';
 import type { TranslationKey } from '@/i18n';
@@ -55,14 +56,13 @@ export const PrivacyScreen = () => {
 export const AboutScreen = () => {
   const t = useT();
   const insets = useSafeAreaInsets();
-  const { colors, radius } = useTheme();
   return (
     <View style={[styles.flex, { paddingTop: insets.top }]}>
       <ScreenHeader title={t('about.title')} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
         <View style={styles.hero}>
-          <View style={[styles.logo, { backgroundColor: colors.accent, borderRadius: radius.xl }]}>
-            <WalletCards size={40} color={colors.onAccent} strokeWidth={2} />
+          <View style={styles.logo}>
+            <KardlyLogo size={96} />
           </View>
           <AppText variant="title">Kardly</AppText>
           <AppText variant="callout" color="textSecondary">
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: 20, gap: 14, paddingTop: 8, maxWidth: 640, width: '100%', alignSelf: 'center' },
   hero: { alignItems: 'center', gap: 8, paddingVertical: 16 },
-  logo: { width: 84, height: 84, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  logo: { marginBottom: 8 },
   point: { flexDirection: 'row', gap: 14, padding: 16, borderWidth: StyleSheet.hairlineWidth },
   pointIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
 });

@@ -10,6 +10,7 @@ import { CardTile } from '@/components/CardTile';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
+import { KardlyLogo } from '@/components/KardlyLogo';
 import { PressableScale } from '@/components/PressableScale';
 import { SearchBar } from '@/components/SearchBar';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -254,14 +255,11 @@ export const WalletScreen = () => {
 
 const Header = ({ onAdd, count }: { onAdd: () => void; count: number }) => {
   const t = useT();
-  const { colors } = useTheme();
   return (
     <View style={styles.header}>
       <View style={styles.brandRow}>
         <View style={styles.brand}>
-          <View style={[styles.brandMark, { backgroundColor: colors.accent }]}>
-            <WalletCards size={16} color={colors.onAccent} strokeWidth={2.4} />
-          </View>
+          <KardlyLogo size={30} />
           <AppText variant="subheading" style={styles.brandText}>
             Kardly
           </AppText>
@@ -283,7 +281,6 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: H_PAD, paddingTop: 8, paddingBottom: 16, gap: 4 },
   brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandMark: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   brandText: { letterSpacing: -0.2 },
   greeting: { marginBottom: 2 },
   sticky: { paddingHorizontal: H_PAD, paddingTop: 6, paddingBottom: 10, gap: 10 },
