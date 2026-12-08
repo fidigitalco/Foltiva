@@ -10,12 +10,15 @@ interface SettingsState {
   language: Language;
   haptics: boolean;
   sort: SortMode;
+  /** Show linear barcodes rotated 90° in checkout mode (wider bars). */
+  presentRotated: boolean;
   hydrated: boolean;
   hydrate: (values: Partial<Record<string, string>>) => void;
   setTheme: (theme: ThemePreference) => void;
   setLanguage: (language: Language) => void;
   setHaptics: (enabled: boolean) => void;
   setSort: (sort: SortMode) => void;
+  setPresentRotated: (rotated: boolean) => void;
 }
 
 const persist = (key: Parameters<typeof settingsRepository.set>[0], value: string) => {
@@ -27,6 +30,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   language: 'en',
   haptics: true,
   sort: 'recent',
+  presentRotated: false,
   hydrated: false,
 
   hydrate: (values) => {
@@ -39,7 +43,8 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     const haptics = values.haptics !== 'false';
     const sort = values.sort === 'alphabetical' ? 'alphabetical' : 'recent';
     setHapticsEnabled(haptics);
-    set({ theme, language, haptics, sort, hydrated: true });
+    const presentRotated = values.presentRotated === 'true';
+    set({ theme, language, haptics, sort, presentRotated, hydrated: true });
   },
 
   setTheme: (theme) => {
@@ -58,5 +63,9 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   setSort: (sort) => {
     set({ sort });
     persist('sort', sort);
+  },
+  setPresentRotated: (presentRotated) => {
+    set({ presentRotated });
+    persist('presentRotated', String(presentRotated));
   },
 }));

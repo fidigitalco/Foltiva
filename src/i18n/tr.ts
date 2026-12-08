@@ -163,6 +163,8 @@ export const tr: Dictionary = {
   'card.number': 'Numara',
 
   'present.hint': 'Okutma için parlaklık artırıldı',
+  'present.rotate': 'Döndür',
+  'present.rotateHint': 'Barkodu daha geniş çizgilerle yan gösterir',
   'present.imageOnly': 'Kart görseli gösteriliyor',
 
   'categories.title': 'Kategoriler',

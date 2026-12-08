@@ -18,17 +18,17 @@ export const PressableScale = ({
   ...rest
 }: PressableScaleProps) => {
   const scale = useSharedValue(1);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   return (
     <AnimatedPressable
       accessibilityRole="button"
       disabled={disabled}
       onPressIn={(e) => {
-        scale.value = withSpring(scaleTo, { damping: 20, stiffness: 400 });
+        scale.set(withSpring(scaleTo, { damping: 20, stiffness: 400 }));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.value = withSpring(1, { damping: 16, stiffness: 300 });
+        scale.set(withSpring(1, { damping: 16, stiffness: 300 }));
         onPressOut?.(e);
       }}
       style={[style, animated, disabled ? { opacity: 0.45 } : null]}

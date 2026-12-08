@@ -1,7 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { isBarcodeFormat } from '@/constants/barcodeFormats';
-import { FORMAT_BY_ID } from '@/constants/barcodeFormats';
+import { FORMAT_BY_ID, isBarcodeFormat } from '@/constants/barcodeFormats';
 import type { Card } from '@/types';
 import { getDatabase } from './client';
 

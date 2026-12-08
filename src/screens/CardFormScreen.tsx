@@ -114,10 +114,15 @@ export const CardFormScreen = () => {
   const savedRef = useRef(false);
 
   // Auto-select a category created from this screen.
-  const openedAt = useRef(Date.now());
+  const openedAt = useRef<number | null>(null);
   useFocusEffect(
     useCallback(() => {
-      const fresh = categories.filter((c) => c.isCustom && c.createdAt > openedAt.current);
+      if (openedAt.current === null) {
+        openedAt.current = Date.now();
+        return;
+      }
+      const since = openedAt.current;
+      const fresh = categories.filter((c) => c.isCustom && c.createdAt > since);
       const newest = fresh.sort((a, b) => b.createdAt - a.createdAt)[0];
       if (newest) {
         setCategoryId(newest.id);

@@ -163,6 +163,8 @@ export const en = {
   'card.number': 'Number',
 
   'present.hint': 'Brightness increased for scanning',
+  'present.rotate': 'Rotate',
+  'present.rotateHint': 'Shows the barcode sideways with wider bars',
   'present.imageOnly': 'Showing card image',
 
   'categories.title': 'Categories',

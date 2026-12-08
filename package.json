@@ -5,6 +5,7 @@
   "dependencies": {
     "@expo/metro-runtime": "~58.0.18",
     "bwip-js": "^4.11.4",
+    "eslint-config-expo": "~58.0.4",
     "expo": "~58.1.1",
     "expo-brightness": "~58.0.3",
     "expo-camera": "~58.0.14",
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3"
   },
@@ -47,7 +49,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "doctor": "npx expo-doctor",
-    "verify:barcodes": "node scripts/verify-barcodes.mjs"
+    "verify:barcodes": "node scripts/verify-barcodes.mjs",
+    "lint": "expo lint"
   },
   "private": true
 }

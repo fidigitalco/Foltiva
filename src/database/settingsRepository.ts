@@ -1,6 +1,6 @@
 import { getDatabase } from './client';
 
-export type SettingKey = 'theme' | 'language' | 'haptics' | 'demoSeeded' | 'sort';
+export type SettingKey = 'theme' | 'language' | 'haptics' | 'demoSeeded' | 'sort' | 'presentRotated';
 
 export const settingsRepository = {
   async getAll(): Promise<Partial<Record<SettingKey, string>>> {

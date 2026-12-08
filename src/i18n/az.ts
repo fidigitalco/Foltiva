@@ -165,6 +165,8 @@ export const az: Dictionary = {
   'card.number': 'Nömrə',
 
   'present.hint': 'Skan üçün parlaqlıq artırıldı',
+  'present.rotate': 'Çevir',
+  'present.rotateHint': 'Barkodu daha enli zolaqlarla yan göstərir',
   'present.imageOnly': 'Kart şəkli göstərilir',
 
   'categories.title': 'Kateqoriyalar',

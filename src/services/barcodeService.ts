@@ -101,7 +101,6 @@ export const normalizeBarcodeValue = (format: BarcodeFormat, input: string): Val
 
 /** bwip-js consumes a byte string; encode non-Latin-1 text as UTF-8 so any reader can decode it. */
 const toByteString = (text: string): string => {
-  // eslint-disable-next-line no-control-regex
   if (/^[\x00-\xFF]*$/.test(text)) return text;
   const bytes = new TextEncoder().encode(text);
   let out = '';
