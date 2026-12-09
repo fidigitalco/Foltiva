@@ -1,13 +1,5 @@
 import { useRouter } from 'expo-router';
-import {
-  ChevronRight,
-  ImagePlus,
-  Keyboard,
-  Palette,
-  ScanLine,
-  ShieldCheck,
-  type LucideIcon,
-} from 'lucide-react-native';
+import { ChevronRight, ImagePlus, Keyboard, ScanLine, ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,7 +13,7 @@ import { haptics } from '@/services/hapticsService';
 import { useTheme } from '@/theme/ThemeProvider';
 
 interface Method {
-  id: 'scan' | 'photo' | 'manual' | 'custom';
+  id: 'scan' | 'photo' | 'manual';
   icon: LucideIcon;
   title: TranslationKey;
   body: TranslationKey;
@@ -32,7 +24,6 @@ const METHODS: Method[] = [
   { id: 'scan', icon: ScanLine, title: 'add.scan.title', body: 'add.scan.body', primary: true },
   { id: 'photo', icon: ImagePlus, title: 'add.photo.title', body: 'add.photo.body' },
   { id: 'manual', icon: Keyboard, title: 'add.manual.title', body: 'add.manual.body' },
-  { id: 'custom', icon: Palette, title: 'add.custom.title', body: 'add.custom.body' },
 ];
 
 export const AddMethodScreen = () => {

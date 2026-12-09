@@ -50,9 +50,7 @@ export const tr: Dictionary = {
   'add.photo.title': 'Fotoğraftan içe aktar',
   'add.photo.body': 'Kayıtlı bir resimden kodu oku',
   'add.manual.title': 'Elle gir',
-  'add.manual.body': 'Kart numarasını kendin yaz',
-  'add.custom.title': 'Özel kart oluştur',
-  'add.custom.body': 'Kodlu veya kodsuz her kart',
+  'add.manual.body': 'Numarayı yaz veya kodsuz kart oluştur',
   'add.privacy': 'Kartlar yalnızca bu cihazda saklanır.',
 
   'scan.title': 'Kodu tara',
@@ -87,7 +85,6 @@ export const tr: Dictionary = {
   'photo.permission': 'Kart fotoğrafı içe aktarmak için Ayarlar’dan fotoğraf erişimine izin ver.',
 
   'form.newCard': 'Yeni kart',
-  'form.customCard': 'Özel kart',
   'form.editCard': 'Kartı düzenle',
   'form.name': 'Kart adı',
   'form.namePlaceholder': 'ör. Coffee Club',

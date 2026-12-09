@@ -106,9 +106,9 @@ export const WalletScreen = () => {
   }
 
   return (
-    <View style={[styles.flex, { backgroundColor: colors.background }]}>
+    <View style={[styles.flex, { paddingTop: insets.top, backgroundColor: colors.background }]}>
       <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: 120 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         stickyHeaderIndices={[1]}
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   brandText: { letterSpacing: -0.2 },
   greeting: { marginBottom: 2 },
-  sticky: { paddingHorizontal: H_PAD, paddingTop: 6, paddingBottom: 10, gap: 10 },
+  sticky: { paddingHorizontal: H_PAD, paddingTop: 8, paddingBottom: 12, gap: 16 },
   filters: { gap: 8, paddingRight: 8 },
   body: { paddingHorizontal: H_PAD, gap: 26, paddingTop: 6 },
   demo: { padding: 12, flexDirection: 'row' },

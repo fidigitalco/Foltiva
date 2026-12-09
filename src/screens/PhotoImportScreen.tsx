@@ -195,7 +195,7 @@ export const PhotoImportScreen = () => {
                 <Button
                   label={t('photo.continueWithout')}
                   variant="secondary"
-                  onPress={() => router.push({ pathname: '/add/form', params: { mode: 'custom', imageUri: uri } })}
+                  onPress={() => router.push({ pathname: '/add/form', params: { mode: 'nocode', imageUri: uri } })}
                 />
               ) : null}
             </>

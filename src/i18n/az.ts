@@ -51,9 +51,7 @@ export const az: Dictionary = {
   'add.photo.title': 'Şəkildən idxal et',
   'add.photo.body': 'Saxlanmış şəkildən kodu oxuyun',
   'add.manual.title': 'Əl ilə daxil et',
-  'add.manual.body': 'Kart nömrəsini özünüz yazın',
-  'add.custom.title': 'Xüsusi kart yarat',
-  'add.custom.body': 'Kodlu və ya kodsuz istənilən kart',
+  'add.manual.body': 'Nömrəni yazın və ya kodsuz kart yaradın',
   'add.privacy': 'Kartlar yalnız bu cihazda saxlanılır.',
 
   'scan.title': 'Kodu skan et',
@@ -89,7 +87,6 @@ export const az: Dictionary = {
   'photo.permission': 'Kart şəklini idxal etmək üçün Ayarlarda şəkillərə icazə verin.',
 
   'form.newCard': 'Yeni kart',
-  'form.customCard': 'Xüsusi kart',
   'form.editCard': 'Kartı redaktə et',
   'form.name': 'Kartın adı',
   'form.namePlaceholder': 'məs. Coffee Club',

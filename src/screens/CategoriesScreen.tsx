@@ -38,59 +38,62 @@ export const CategoriesScreen = () => {
   const tile = (Math.min(width, 1000) - 40 - 12 * (columns - 1)) / columns;
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 40, paddingHorizontal: 20, gap: 20 }}
-    >
-      <View style={styles.header}>
-        <View style={styles.flex}>
-          <AppText variant="display" accessibilityRole="header">
-            {t('categories.title')}
-          </AppText>
-          <AppText variant="callout" color="textSecondary">
-            {t('categories.subtitle')}
-          </AppText>
+    <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.background }}>
+      <ScrollView contentContainerStyle={{ paddingTop: 8, paddingBottom: 40, paddingHorizontal: 20, gap: 20 }}>
+        <View style={styles.header}>
+          <View style={styles.flex}>
+            <AppText variant="display" accessibilityRole="header">
+              {t('categories.title')}
+            </AppText>
+            <AppText variant="callout" color="textSecondary">
+              {t('categories.subtitle')}
+            </AppText>
+          </View>
+          <IconButton
+            icon={Settings2}
+            onPress={() => router.push('/categories/manage')}
+            label={t('categories.manage')}
+          />
         </View>
-        <IconButton icon={Settings2} onPress={() => router.push('/categories/manage')} label={t('categories.manage')} />
-      </View>
 
-      <View style={styles.grid}>
-        {categories.map((c, i) => {
-          const count = counts[c.id] ?? 0;
-          return (
-            <Animated.View
-              key={c.id}
-              entering={FadeInDown.delay(Math.min(i, 10) * 30).duration(300)}
-              style={{ width: tile }}
-            >
-              <PressableScale
-                onPress={() => {
-                  haptics.light();
-                  router.push({ pathname: '/category/[id]', params: { id: c.id } });
-                }}
-                accessibilityLabel={`${label(c)}, ${plural(t, 'categories.count', count)}`}
-                style={[
-                  styles.tile,
-                  { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.xl },
-                ]}
+        <View style={styles.grid}>
+          {categories.map((c, i) => {
+            const count = counts[c.id] ?? 0;
+            return (
+              <Animated.View
+                key={c.id}
+                entering={FadeInDown.delay(Math.min(i, 10) * 30).duration(300)}
+                style={{ width: tile }}
               >
-                <View style={[styles.icon, { backgroundColor: withAlpha(c.color, 0.16), borderRadius: radius.md }]}>
-                  <CategoryIcon name={c.icon} size={22} color={c.color} />
-                </View>
-                <View style={styles.tileText}>
-                  <AppText variant="bodyStrong" numberOfLines={1}>
-                    {label(c)}
-                  </AppText>
-                  <AppText variant="caption" color={count ? 'textSecondary' : 'textTertiary'}>
-                    {plural(t, 'categories.count', count)}
-                  </AppText>
-                </View>
-              </PressableScale>
-            </Animated.View>
-          );
-        })}
-      </View>
-    </ScrollView>
+                <PressableScale
+                  onPress={() => {
+                    haptics.light();
+                    router.push({ pathname: '/category/[id]', params: { id: c.id } });
+                  }}
+                  accessibilityLabel={`${label(c)}, ${plural(t, 'categories.count', count)}`}
+                  style={[
+                    styles.tile,
+                    { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.xl },
+                  ]}
+                >
+                  <View style={[styles.icon, { backgroundColor: withAlpha(c.color, 0.16), borderRadius: radius.md }]}>
+                    <CategoryIcon name={c.icon} size={22} color={c.color} />
+                  </View>
+                  <View style={styles.tileText}>
+                    <AppText variant="bodyStrong" numberOfLines={1}>
+                      {label(c)}
+                    </AppText>
+                    <AppText variant="caption" color={count ? 'textSecondary' : 'textTertiary'}>
+                      {plural(t, 'categories.count', count)}
+                    </AppText>
+                  </View>
+                </PressableScale>
+              </Animated.View>
+            );
+          })}
+        </View>
+      </ScrollView>
+    </View>
   );
 };
 

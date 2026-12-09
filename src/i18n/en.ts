@@ -48,9 +48,7 @@ export const en = {
   'add.photo.title': 'Import from photo',
   'add.photo.body': 'Read a code from a saved picture',
   'add.manual.title': 'Enter manually',
-  'add.manual.body': 'Type the card number yourself',
-  'add.custom.title': 'Create custom card',
-  'add.custom.body': 'Any card, with or without a code',
+  'add.manual.body': 'Type the number, or create a card without a code',
   'add.privacy': 'Cards are stored only on this device.',
 
   'scan.title': 'Scan code',
@@ -87,7 +85,6 @@ export const en = {
   'photo.permission': 'Allow photo access in Settings to import a card picture.',
 
   'form.newCard': 'New card',
-  'form.customCard': 'Custom card',
   'form.editCard': 'Edit card',
   'form.name': 'Card name',
   'form.namePlaceholder': 'e.g. Coffee Club',

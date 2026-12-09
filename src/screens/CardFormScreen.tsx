@@ -43,7 +43,8 @@ import type { BarcodeFormat, CardDraft } from '@/types';
 import { hasValidGs1CheckDigit } from '@/utils/checksum';
 import { isHexColor } from '@/utils/color';
 
-type Mode = 'scan' | 'photo' | 'manual' | 'custom' | 'edit';
+/** `nocode` starts with the barcode switch off (e.g. saving a photo as a code-less card). */
+type Mode = 'scan' | 'photo' | 'manual' | 'nocode' | 'edit';
 
 type Params = {
   mode?: string;
@@ -77,13 +78,13 @@ export const CardFormScreen = () => {
   const editing = useCard(params.id);
   const mode: Mode = editing
     ? 'edit'
-    : ((['scan', 'photo', 'manual', 'custom'] as const).find((m) => m === params.mode) ?? 'manual');
+    : ((['scan', 'photo', 'manual', 'nocode'] as const).find((m) => m === params.mode) ?? 'manual');
   const initialFormat = parseFormat(params.format);
 
   const initial = useMemo(
     () => ({
       name: editing?.name ?? '',
-      hasCode: editing ? !!editing.barcodeValue : mode !== 'custom',
+      hasCode: editing ? !!editing.barcodeValue : mode !== 'nocode',
       code: editing?.barcodeValue ?? params.code ?? '',
       format: editing?.barcodeFormat ?? initialFormat ?? ('code128' as BarcodeFormat),
       categoryId:
@@ -243,7 +244,7 @@ export const CardFormScreen = () => {
     }
   };
 
-  const title = mode === 'edit' ? t('form.editCard') : mode === 'custom' ? t('form.customCard') : t('form.newCard');
+  const title = mode === 'edit' ? t('form.editCard') : t('form.newCard');
   const category = byId[categoryId];
   const previewWidth = Math.min(width, 520) - 40;
   const previewValue = validation?.ok ? validation.value : null;
