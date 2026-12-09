@@ -126,8 +126,6 @@ def render_png(path: Path, size: int, *, bg: str | None, tile_radius: int = 0, m
 
 def main() -> None:
     BRAND.mkdir(parents=True, exist_ok=True)
-    for old in BRAND.glob("kardly-*"):
-        old.unlink()
 
     files = {
         # Rounded app tile — docs, store previews, marketing.

@@ -30,7 +30,7 @@ Notes:
 
 | Data | Stored | Leaves the device? | Notes |
 | --- | --- | --- | --- |
-| Card name, barcode/QR value, format | SQLite `kardly.db` (app sandbox) | No, unless the user exports a backup or the OS device backup includes it | Never sent by the app |
+| Card name, barcode/QR value, format | SQLite `foltiva.db` (app sandbox) | No, unless the user exports a backup or the OS device backup includes it | Never sent by the app |
 | Card photo / logo | `Documents/card-images/` | Same as above | Copied only when the user keeps an image |
 | Categories, favorites, notes, dates, design | SQLite | Same as above | |
 | Preferences (theme, language, haptics, sort, rotation) | SQLite `settings` table | Same as above | |

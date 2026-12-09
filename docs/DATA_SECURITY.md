@@ -4,7 +4,7 @@
 
 | Item | Location | Notes |
 | --- | --- | --- |
-| Database | `expo-sqlite` → `kardly.db` in the app sandbox (iOS: `Documents/SQLite/`; Android: app-private files directory) | WAL mode; `secure_delete = ON` |
+| Database | `expo-sqlite` → `foltiva.db` in the app sandbox (iOS: `Documents/SQLite/`; Android: app-private files directory) | WAL mode; `secure_delete = ON` |
 | Card images | `Paths.document/card-images/` | Copied from the picker only when kept |
 | Temporary backup | `Paths.cache/foltiva-backup-YYYY-MM-DD.json` | Deleted after the share sheet closes; swept at launch |
 
