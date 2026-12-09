@@ -47,7 +47,7 @@ export const en = {
   'add.scan.title': 'Scan with camera',
   'add.scan.body': 'Point at a barcode or QR code',
   'add.photo.title': 'Import from photo',
-  'add.photo.body': 'Read a code from a saved picture',
+  'add.photo.body': 'Read the code and name from a picture',
   'add.manual.title': 'Enter manually',
   'add.manual.body': 'Type the number, or create a card without a code',
   'add.privacy': 'Cards are stored only on this device.',
@@ -71,18 +71,18 @@ export const en = {
   'photo.title': 'Import from photo',
   'photo.pick': 'Choose photo',
   'photo.pickAnother': 'Choose another',
-  'photo.intro': 'Pick a clear photo of your card. You can crop it so the code fills most of the image.',
+  'photo.intro':
+    'Pick a photo of your card. Foltiva reads the code and the card name and saves it as a card — the photo itself isn’t kept.',
   'photo.detecting': 'Looking for a code…',
-  'photo.found': 'Code found',
+  'photo.saving': 'Saving card…',
+  'photo.saved': 'Saved “{name}”',
+  'photo.defaultName': 'New card',
   'photo.notFound.title': 'No code detected',
   'photo.notFound.body':
     'We couldn’t read a code from this photo. You can type the number printed under the barcode instead.',
   'photo.iosLimit':
     'On iOS, reading from photos supports QR codes only. For barcodes, use the camera scanner or enter the number manually.',
-  'photo.useAsArtwork': 'Use photo as card artwork',
-  'photo.continueWithCode': 'Continue',
   'photo.enterManually': 'Enter code manually',
-  'photo.continueWithout': 'Save photo without a code',
   'photo.permission': 'Allow photo access in Settings to import a card picture.',
 
   'form.newCard': 'New card',

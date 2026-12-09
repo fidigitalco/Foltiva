@@ -51,7 +51,7 @@ export const fr: Dictionary = {
   'add.scan.title': 'Scanner avec l’appareil photo',
   'add.scan.body': 'Visez un code-barres ou un QR code',
   'add.photo.title': 'Importer depuis une photo',
-  'add.photo.body': 'Lire un code sur une image enregistrée',
+  'add.photo.body': 'Lire le code et le nom depuis une image',
   'add.manual.title': 'Saisir manuellement',
   'add.manual.body': 'Tapez le numéro ou créez une carte sans code',
   'add.privacy': 'Les cartes sont stockées uniquement sur cet appareil.',
@@ -76,18 +76,17 @@ export const fr: Dictionary = {
   'photo.pick': 'Choisir une photo',
   'photo.pickAnother': 'En choisir une autre',
   'photo.intro':
-    'Choisissez une photo nette de votre carte. Vous pouvez la recadrer pour que le code occupe la majeure partie de l’image.',
+    'Choisissez une photo de votre carte. Foltiva lit le code et le nom de la carte et l’enregistre — la photo elle-même n’est pas conservée.',
   'photo.detecting': 'Recherche d’un code…',
-  'photo.found': 'Code trouvé',
+  'photo.saving': 'Enregistrement de la carte…',
+  'photo.saved': '« {name} » enregistrée',
+  'photo.defaultName': 'Nouvelle carte',
   'photo.notFound.title': 'Aucun code détecté',
   'photo.notFound.body':
     'Impossible de lire un code sur cette photo. Vous pouvez plutôt saisir le numéro imprimé sous le code-barres.',
   'photo.iosLimit':
     'Sur iOS, la lecture depuis les photos ne prend en charge que les QR codes. Pour les codes-barres, utilisez le scanner ou saisissez le numéro manuellement.',
-  'photo.useAsArtwork': 'Utiliser la photo comme visuel de la carte',
-  'photo.continueWithCode': 'Continuer',
   'photo.enterManually': 'Saisir le code manuellement',
-  'photo.continueWithout': 'Enregistrer la photo sans code',
   'photo.permission': 'Autorisez l’accès aux photos dans les Réglages pour importer une image de carte.',
 
   'form.newCard': 'Nouvelle carte',

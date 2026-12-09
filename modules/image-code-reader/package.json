@@ -1,0 +1,10 @@
+{
+  "name": "image-code-reader",
+  "version": "1.0.0",
+  "description": "Reads barcodes, QR codes and text from a still image with Apple Vision (iOS).",
+  "main": "index.ts",
+  "license": "MIT",
+  "author": "Foltiva",
+  "homepage": "https://github.com/fidigitalco/Kardly",
+  "private": true
+}

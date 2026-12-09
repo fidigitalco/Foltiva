@@ -17,3 +17,16 @@ test('formatDelta is signed', () => {
   assert.equal(formatDelta(250, 'en-US'), '+250');
   assert.equal(formatDelta(-40, 'en-US'), '−40');
 });
+
+test('guessCardName picks the big printed name, not numbers or generic words', async () => {
+  const { guessCardName } = await import('../src/utils/guessCardName.ts');
+  const line = (text: string, height: number, top = 0.5, confidence = 0.9) => ({ text, height, top, confidence });
+  assert.equal(
+    guessCardName([line('BONUS CARD', 0.05, 0.6), line('BRAVO', 0.12, 0.1), line('2900 0104 8213', 0.06, 0.8)], [
+      '2900010482136',
+    ]),
+    'Bravo',
+  );
+  assert.equal(guessCardName([line('www.bravo.az', 0.1), line('1234567', 0.2)]), null);
+  assert.equal(guessCardName([line('McDonald’s', 0.1)]), 'McDonald’s');
+});

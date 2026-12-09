@@ -1,23 +1,25 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
-import { CheckCircle2, ImagePlus, Info, Keyboard, ScanSearch } from 'lucide-react-native';
+import { ImagePlus, Info, Keyboard, ScanSearch } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { FORMAT_BY_ID } from '@/constants/barcodeFormats';
+import { OTHER_CATEGORY_ID } from '@/constants/categories';
+import { DEFAULT_CARD_COLOR } from '@/constants/colors';
 import { useT } from '@/hooks/useT';
+import { normalizeBarcodeValue } from '@/services/barcodeService';
 import { haptics } from '@/services/hapticsService';
-import { detectCodeInImage, imageScanSupportsLinear, type DetectedCode } from '@/services/scanService';
+import { analyzeCardImage, imageScanSupportsLinear } from '@/services/scanService';
 import { toast } from '@/store/toastStore';
+import { CardLimitError, useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
-import { formatCodeForDisplay } from '@/utils/text';
 
-type Phase = 'idle' | 'detecting' | 'found' | 'notFound';
+type Phase = 'idle' | 'detecting' | 'saving' | 'notFound';
 
 export const PhotoImportScreen = () => {
   const router = useRouter();
@@ -27,49 +29,68 @@ export const PhotoImportScreen = () => {
   const [uri, setUri] = useState<string | null>(null);
   const [aspect, setAspect] = useState(1.586);
   const [phase, setPhase] = useState<Phase>('idle');
-  const [detected, setDetected] = useState<DetectedCode | null>(null);
-  const [useArtwork, setUseArtwork] = useState(true);
+  const addCard = useWalletStore((s) => s.addCard);
 
+  /**
+   * Reads the code (and, where possible, the card name) from the photo and saves the card right
+   * away. The photo is only analysed: it is not kept as card artwork.
+   */
   const pick = async () => {
+    let asset: ImagePicker.ImagePickerAsset | undefined;
     try {
-      const res = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        allowsEditing: true, // native crop / reposition UI
-        quality: 0.9,
-        exif: false,
-      });
-      if (res.canceled || !res.assets[0]) return;
-      const asset = res.assets[0];
-      setUri(asset.uri);
-      if (asset.width && asset.height) setAspect(asset.width / asset.height);
-      setDetected(null);
-      setPhase('detecting');
-      try {
-        const found = await detectCodeInImage(asset.uri);
-        if (found) {
-          haptics.success();
-          setDetected(found);
-          setPhase('found');
-        } else {
-          haptics.warning();
-          setPhase('notFound');
-        }
-      } catch {
-        setPhase('notFound');
-      }
+      const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1, exif: false });
+      if (res.canceled) return;
+      asset = res.assets[0];
     } catch {
       toast.error(t('photo.permission'));
+      return;
     }
-  };
+    if (!asset) return;
+    setUri(asset.uri);
+    if (asset.width && asset.height) setAspect(asset.width / asset.height);
+    setPhase('detecting');
 
-  const imageParam = uri && useArtwork ? { imageUri: uri } : {};
+    const analysis = await analyzeCardImage(asset.uri).catch(() => null);
+    if (!analysis?.code) {
+      haptics.warning();
+      setPhase('notFound');
+      return;
+    }
 
-  const continueWithCode = () => {
-    if (!detected) return;
-    router.push({
-      pathname: '/add/form',
-      params: { mode: 'photo', code: detected.value, format: detected.format, ...imageParam },
-    });
+    setPhase('saving');
+    const { format, value } = analysis.code;
+    const checked = normalizeBarcodeValue(format, value);
+    try {
+      const card = await addCard({
+        name: analysis.name ?? t('photo.defaultName'),
+        barcodeValue: checked.ok ? checked.value : value,
+        barcodeFormat: format,
+        categoryId: OTHER_CATEGORY_ID,
+        color: DEFAULT_CARD_COLOR,
+        design: 'classic',
+        icon: null,
+        balance: null,
+        balanceUnit: null,
+        imageUri: null,
+        logoUri: null,
+        description: null,
+        notes: null,
+        isFavorite: false,
+      });
+      haptics.success();
+      toast.success(t('photo.saved', { name: card.name }));
+      router.dismissTo('/');
+      setTimeout(() => router.push({ pathname: '/card/[id]', params: { id: card.id } }), 350);
+    } catch (e) {
+      haptics.error();
+      setPhase('idle');
+      if (e instanceof CardLimitError) {
+        toast.error(t('pro.limitReached.title'));
+        router.push('/pro');
+      } else {
+        toast.error(t('error.generic'));
+      }
+    }
   };
 
   return (
@@ -86,11 +107,11 @@ export const PhotoImportScreen = () => {
               style={{ width: '100%', aspectRatio: Math.max(0.6, Math.min(aspect, 2.2)) }}
               resizeMode="cover"
             />
-            {phase === 'detecting' ? (
+            {phase === 'detecting' || phase === 'saving' ? (
               <View style={[StyleSheet.absoluteFill, styles.detecting]}>
                 <ActivityIndicator color="#FFFFFF" />
                 <AppText variant="callout" color="#FFFFFF">
-                  {t('photo.detecting')}
+                  {phase === 'saving' ? t('photo.saving') : t('photo.detecting')}
                 </AppText>
               </View>
             ) : null}
@@ -111,24 +132,6 @@ export const PhotoImportScreen = () => {
             </AppText>
           </Animated.View>
         )}
-
-        {phase === 'found' && detected ? (
-          <Animated.View
-            entering={FadeInDown}
-            style={[styles.result, { backgroundColor: colors.accentSoft, borderRadius: radius.lg }]}
-          >
-            <View style={styles.row}>
-              <CheckCircle2 size={20} color={colors.accent} />
-              <AppText variant="bodyStrong">{t('photo.found')}</AppText>
-              <AppText variant="caption" color="textSecondary">
-                · {FORMAT_BY_ID[detected.format].label}
-              </AppText>
-            </View>
-            <AppText variant="mono" selectable numberOfLines={3}>
-              {formatCodeForDisplay(detected.value)}
-            </AppText>
-          </Animated.View>
-        ) : null}
 
         {phase === 'notFound' ? (
           <Animated.View
@@ -159,53 +162,20 @@ export const PhotoImportScreen = () => {
           </View>
         ) : null}
 
-        {uri && phase !== 'detecting' ? (
-          <View
-            style={[
-              styles.toggle,
-              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg },
-            ]}
-          >
-            <AppText variant="body" style={styles.flex}>
-              {t('photo.useAsArtwork')}
-            </AppText>
-            <Switch
-              value={useArtwork}
-              onValueChange={(v) => {
-                haptics.selection();
-                setUseArtwork(v);
-              }}
-              trackColor={{ true: colors.accent, false: colors.borderStrong }}
-              thumbColor="#FFFFFF"
-              accessibilityLabel={t('photo.useAsArtwork')}
-            />
-          </View>
-        ) : null}
-
         <View style={styles.actions}>
-          {phase === 'found' ? <Button label={t('photo.continueWithCode')} onPress={continueWithCode} /> : null}
           {phase === 'notFound' ? (
-            <>
-              <Button
-                label={t('photo.enterManually')}
-                icon={Keyboard}
-                onPress={() => router.push({ pathname: '/add/form', params: { mode: 'manual', ...imageParam } })}
-              />
-              {uri ? (
-                <Button
-                  label={t('photo.continueWithout')}
-                  variant="secondary"
-                  onPress={() => router.push({ pathname: '/add/form', params: { mode: 'nocode', imageUri: uri } })}
-                />
-              ) : null}
-            </>
+            <Button
+              label={t('photo.enterManually')}
+              icon={Keyboard}
+              onPress={() => router.push({ pathname: '/add/form', params: { mode: 'manual' } })}
+            />
           ) : null}
           <Button
             label={uri ? t('photo.pickAnother') : t('photo.pick')}
             icon={ImagePlus}
             variant={uri ? 'ghost' : 'primary'}
             onPress={pick}
-            disabled={phase === 'detecting'}
+            disabled={phase === 'detecting' || phase === 'saving'}
           />
         </View>
       </ScrollView>
@@ -229,14 +199,6 @@ const styles = StyleSheet.create({
   phIcon: { width: 64, height: 64, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   intro: { maxWidth: 300 },
   result: { padding: 16, gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   note: { flexDirection: 'row', gap: 6, paddingHorizontal: 4 },
-  toggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 14,
-    paddingLeft: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
   actions: { gap: 10, marginTop: 4 },
 });
