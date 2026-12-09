@@ -8,6 +8,7 @@ import type { Card, CardDesign, Category } from '@/types';
 import { formatBalance } from '@/utils/balance';
 import { isLightColor, readableOn, shade, withAlpha } from '@/utils/color';
 import { initials } from '@/utils/text';
+import { radius } from '@/theme/tokens';
 import { AppText } from './AppText';
 import { CardDesignLayer, designSurfaceColor } from './CardDesignLayer';
 import { CategoryIcon } from './CategoryIcon';
@@ -65,10 +66,7 @@ export const CardVisual = memo(({ card, category, categoryName, size = 'tile', d
       ) : design !== 'classic' ? (
         <CardDesignLayer design={design} color={card.color} />
       ) : (
-        <>
-          <View style={[styles.sheen, { backgroundColor: shade(card.color, light ? -0.06 : 0.12) }]} />
-          <View style={[styles.sheen2, { backgroundColor: shade(card.color, light ? -0.03 : 0.06) }]} />
-        </>
+        <CardDeco color={card.color} light={light} fg={fg} />
       )}
 
       <View style={styles.top}>
@@ -105,14 +103,24 @@ export const CardVisual = memo(({ card, category, categoryName, size = 'tile', d
         )}
         <View style={styles.badges}>
           {card.isDemo && demoLabel && !row ? (
-            <View style={[styles.demo, { borderColor: withAlpha(showPhoto ? '#FFFFFF' : fg, 0.4) }]}>
-              <AppText variant="micro" color={showPhoto ? '#FFFFFF' : fg}>
+            <View
+              style={[styles.demo, { backgroundColor: withAlpha(showPhoto ? '#000000' : fg, showPhoto ? 0.35 : 0.14) }]}
+            >
+              <AppText variant="micro" color={onFace} style={styles.demoText}>
                 {demoLabel.toUpperCase()}
               </AppText>
             </View>
           ) : null}
           {card.isFavorite && !row ? (
-            <Star size={hero ? 20 : 16} color={showPhoto ? '#FFFFFF' : fg} fill={showPhoto ? '#FFFFFF' : fg} />
+            <View
+              style={[
+                styles.fav,
+                hero && styles.favHero,
+                { backgroundColor: withAlpha(showPhoto ? '#000000' : fg, showPhoto ? 0.35 : 0.14) },
+              ]}
+            >
+              <Star size={hero ? 15 : 12} color={onFace} fill={onFace} />
+            </View>
           ) : null}
         </View>
       </View>
@@ -132,7 +140,12 @@ export const CardVisual = memo(({ card, category, categoryName, size = 'tile', d
               {category ? (
                 <CategoryIcon name={category.icon} size={hero ? 14 : 12} color={showPhoto ? '#FFFFFFCC' : subtle} />
               ) : null}
-              <AppText variant="caption" color={showPhoto ? '#FFFFFFCC' : subtle} numberOfLines={1}>
+              <AppText
+                variant="caption"
+                color={showPhoto ? '#FFFFFFCC' : subtle}
+                numberOfLines={1}
+                style={styles.catText}
+              >
                 {categoryName}
               </AppText>
             </View>
@@ -156,26 +169,28 @@ CardVisual.displayName = 'CardVisual';
 
 const styles = StyleSheet.create({
   card: { overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, justifyContent: 'space-between' },
-  tile: { aspectRatio: 1.586, borderRadius: 18, padding: 14 },
-  hero: { aspectRatio: 1.586, borderRadius: 24, padding: 22 },
+  tile: { aspectRatio: 1.586, borderRadius: radius.card, padding: 14 },
+  hero: { aspectRatio: 1.586, borderRadius: radius.cardHero, padding: 22 },
   row: { width: 56, height: 38, borderRadius: 8, padding: 0, alignItems: 'center', justifyContent: 'center' },
-  sheen: {
+  /* Decoration: two oversized rounded "cards" leaning in from the top-right, echoing the logo. */
+  decoA: {
     position: 'absolute',
-    width: '120%',
+    width: '78%',
     height: '120%',
-    borderRadius: 999,
-    right: '-70%',
-    top: '-55%',
-    opacity: 0.9,
+    borderRadius: 40,
+    right: '-34%',
+    top: '-58%',
+    transform: [{ rotate: '-24deg' }],
   },
-  sheen2: {
+  decoB: {
     position: 'absolute',
-    width: '90%',
-    height: '90%',
-    borderRadius: 999,
-    left: '-45%',
-    bottom: '-65%',
-    opacity: 0.7,
+    width: '78%',
+    height: '120%',
+    borderRadius: 40,
+    right: '-48%',
+    top: '-22%',
+    borderWidth: 1.5,
+    transform: [{ rotate: '-24deg' }],
   },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   monogram: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
@@ -184,11 +199,23 @@ const styles = StyleSheet.create({
   logoHero: { width: 48, height: 48, borderRadius: 14 },
   logoRow: { width: 22, height: 22, borderRadius: 6 },
   badges: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  demo: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 },
+  demo: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  demoText: { fontSize: 9, lineHeight: 11, letterSpacing: 0.8 },
+  fav: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  favHero: { width: 32, height: 32, borderRadius: 16 },
   flex: { flex: 1 },
   bottom: { gap: 2 },
   bottomRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
   balance: { fontWeight: '700', maxWidth: '50%', fontVariant: ['tabular-nums'] },
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  catText: { fontSize: 12, letterSpacing: 0.1 },
   shadowText: { textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
 });
+
+/** Subtle geometric decoration for classic cards, tinted from the card's own color. */
+const CardDeco = ({ color, light, fg }: { color: string; light: boolean; fg: string }) => (
+  <>
+    <View style={[styles.decoA, { backgroundColor: shade(color, light ? -0.05 : 0.09) }]} />
+    <View style={[styles.decoB, { borderColor: withAlpha(fg, 0.1) }]} />
+  </>
+);

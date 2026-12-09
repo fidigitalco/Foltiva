@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { ArrowDownAZ, Clock3, Plus, SearchX, Star, WalletCards, X } from 'lucide-react-native';
+import { ArrowDownAZ, Clock3, Info, Plus, SearchX, Star, WalletCards, X } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
@@ -9,9 +9,7 @@ import { AppText } from '@/components/AppText';
 import { CardTile } from '@/components/CardTile';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
-import { IconButton } from '@/components/IconButton';
-import { AppLogo } from '@/components/AppLogo';
-import { APP_NAME } from '@/constants/brand';
+import { BrandLockup } from '@/components/AppLogo';
 import { PressableScale } from '@/components/PressableScale';
 import { SearchBar } from '@/components/SearchBar';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -34,6 +32,8 @@ const greetingKey = (): TranslationKey => {
 
 const H_PAD = 20;
 const GAP = 12;
+/** Content width cap so iPad layouts stay centred and readable. */
+const MAX_W = 1100;
 
 export const WalletScreen = () => {
   const router = useRouter();
@@ -50,8 +50,9 @@ export const WalletScreen = () => {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [categoryId, setCategoryId] = useState<string | null>(null);
 
-  const columns = width >= 700 ? 3 : 2;
-  const tileWidth = (Math.min(width, 1000) - H_PAD * 2 - GAP * (columns - 1)) / columns;
+  const contentWidth = Math.min(width, MAX_W);
+  const columns = contentWidth >= 1000 ? 4 : contentWidth >= 700 ? 3 : 2;
+  const tileWidth = Math.floor((contentWidth - H_PAD * 2 - GAP * (columns - 1)) / columns);
 
   const filtering = search.trim().length > 0 || favoritesOnly || categoryId !== null;
   const results = useMemo(
@@ -109,14 +110,23 @@ export const WalletScreen = () => {
   return (
     <View style={[styles.flex, { paddingTop: insets.top, backgroundColor: colors.background }]}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         stickyHeaderIndices={[1]}
       >
-        <Header onAdd={openAdd} count={cards.length} />
+        <Header
+          onAdd={openAdd}
+          count={cards.filter((c) => !c.isDemo).length}
+          demo={cards.filter((c) => c.isDemo).length}
+        />
 
-        <View style={[styles.sticky, { backgroundColor: colors.background }]}>
+        <View
+          style={[
+            styles.sticky,
+            { backgroundColor: colors.background, paddingHorizontal: H_PAD + Math.max(0, (width - MAX_W) / 2) },
+          ]}
+        >
           <SearchBar value={search} onChangeText={setSearch} placeholder={t('wallet.search')} />
           <ScrollView
             horizontal
@@ -146,8 +156,12 @@ export const WalletScreen = () => {
           {hasDemo && !filtering ? (
             <Animated.View
               entering={FadeIn}
-              style={[styles.demo, { backgroundColor: colors.accentSoft, borderRadius: radius.md }]}
+              style={[
+                styles.demo,
+                { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md },
+              ]}
             >
+              <Info size={16} color={colors.textSecondary} />
               <AppText variant="caption" color="textSecondary" style={styles.flex}>
                 {t('wallet.demoBanner')}
               </AppText>
@@ -190,21 +204,21 @@ export const WalletScreen = () => {
             <>
               {favorites.length > 0 ? (
                 <View style={styles.section}>
-                  <SectionHeader title={t('wallet.favorites')} />
+                  <SectionHeader title={t('wallet.favorites')} count={favorites.length} />
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel}>
                     {favorites.map((card) => (
-                      <CardTile key={card.id} card={card} style={{ width: Math.min(260, width * 0.66) }} />
+                      <CardTile key={card.id} card={card} style={{ width: Math.min(280, width * 0.7) }} />
                     ))}
                   </ScrollView>
                 </View>
               ) : null}
 
-              {cards.length > 4 ? (
+              {cards.length > 3 ? (
                 <View style={styles.section}>
                   <SectionHeader title={t('wallet.recent')} />
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel}>
                     {recent.map((card) => (
-                      <CardTile key={card.id} card={card} style={{ width: Math.min(190, width * 0.46) }} />
+                      <CardTile key={card.id} card={card} style={{ width: Math.min(200, width * 0.48) }} />
                     ))}
                   </ScrollView>
                 </View>
@@ -213,6 +227,7 @@ export const WalletScreen = () => {
               <View style={styles.section}>
                 <SectionHeader
                   title={t('wallet.all')}
+                  count={cards.length}
                   trailing={
                     <PressableScale
                       onPress={() => {
@@ -240,39 +255,39 @@ export const WalletScreen = () => {
           )}
         </View>
       </ScrollView>
-
-      <PressableScale
-        onPress={openAdd}
-        accessibilityLabel={t('wallet.addCard')}
-        style={[styles.fab, { backgroundColor: colors.accent, borderRadius: radius.pill, shadowColor: colors.accent }]}
-      >
-        <Plus size={22} color={colors.onAccent} strokeWidth={2.6} />
-        <AppText variant="bodyStrong" color={colors.onAccent}>
-          {t('wallet.addCard')}
-        </AppText>
-      </PressableScale>
     </View>
   );
 };
 
-const Header = ({ onAdd, count }: { onAdd: () => void; count: number }) => {
+const Header = ({ onAdd, count, demo = 0 }: { onAdd: () => void; count: number; demo?: number }) => {
   const t = useT();
+  const { colors } = useTheme();
   return (
     <View style={styles.header}>
       <View style={styles.brandRow}>
-        <View style={styles.brand}>
-          <AppLogo size={30} />
-          <AppText variant="subheading" style={styles.brandText}>
-            {APP_NAME}
-          </AppText>
-        </View>
-        <IconButton icon={Plus} onPress={onAdd} label={t('wallet.addCard')} tone="accent" />
+        <BrandLockup size={30} />
+        <PressableScale
+          onPress={onAdd}
+          accessibilityLabel={t('wallet.addCard')}
+          hitSlop={8}
+          scaleTo={0.9}
+          style={[styles.addBtn, { backgroundColor: colors.accent }]}
+        >
+          <Plus size={20} color={colors.onAccent} strokeWidth={2.6} />
+        </PressableScale>
       </View>
       <AppText variant="display" style={styles.greeting} accessibilityRole="header">
         {t(greetingKey())}
       </AppText>
       <AppText variant="callout" color="textSecondary">
-        {count > 0 ? plural(t, 'wallet.cardCount', count) : t('app.subtitle')}
+        {count > 0 || demo > 0
+          ? [
+              count > 0 ? plural(t, 'wallet.cardCount', count) : null,
+              demo > 0 ? t('wallet.demoCount', { n: demo }) : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : t('app.subtitle')}
       </AppText>
     </View>
   );
@@ -280,16 +295,23 @@ const Header = ({ onAdd, count }: { onAdd: () => void; count: number }) => {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  header: { paddingHorizontal: H_PAD, paddingTop: 8, paddingBottom: 16, gap: 4 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandText: { letterSpacing: -0.2 },
+  header: {
+    width: '100%',
+    maxWidth: MAX_W,
+    alignSelf: 'center',
+    paddingHorizontal: H_PAD,
+    paddingTop: 8,
+    paddingBottom: 16,
+    gap: 4,
+  },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 },
+  addBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   greeting: { marginBottom: 2 },
-  sticky: { paddingHorizontal: H_PAD, paddingTop: 8, paddingBottom: 12 },
-  filtersRow: { marginTop: 22 },
+  sticky: { paddingTop: 8, paddingBottom: 12 },
+  filtersRow: { marginTop: 16 },
   filters: { gap: 8, paddingRight: 8 },
-  body: { paddingHorizontal: H_PAD, gap: 26, paddingTop: 6 },
-  demo: { padding: 12, flexDirection: 'row' },
+  body: { width: '100%', maxWidth: MAX_W, alignSelf: 'center', paddingHorizontal: H_PAD, gap: 28, paddingTop: 8 },
+  demo: { padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: StyleSheet.hairlineWidth },
   section: { gap: 12 },
   carousel: { gap: GAP, paddingRight: H_PAD },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
@@ -304,18 +326,4 @@ const styles = StyleSheet.create({
   },
   clearBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, padding: 6 },
   emptyWrap: { flex: 1, justifyContent: 'center', paddingBottom: 80 },
-  fab: {
-    position: 'absolute',
-    right: 20,
-    bottom: 20,
-    height: 54,
-    paddingHorizontal: 22,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
-  },
 });

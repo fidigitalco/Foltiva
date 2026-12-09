@@ -9,6 +9,9 @@ import { ToastHost } from '@/components/ToastHost';
 import { useWalletStore } from '@/store/walletStore';
 import { AppThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
+/** Keeps the tabs underneath when the app is opened straight onto a screen (e.g. a shared .pkpass). */
+export const unstable_settings = { initialRouteName: '(tabs)' };
+
 const RootNavigator = () => {
   const theme = useTheme();
   const status = useWalletStore((s) => s.status);
@@ -60,6 +63,10 @@ const RootNavigator = () => {
           <Stack.Screen name="settings/privacy" />
           <Stack.Screen name="settings/about" />
           <Stack.Screen name="pro" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="receipt/scan" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="receipt/manual" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="receipt/[id]" />
+          <Stack.Screen name="products" />
         </Stack>
       ) : (
         <BootScreen />

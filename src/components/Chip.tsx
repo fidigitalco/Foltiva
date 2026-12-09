@@ -18,7 +18,7 @@ interface ChipProps {
 
 export const Chip = ({ label, selected, onPress, icon: Icon, leading, count }: ChipProps) => {
   const { colors, radius } = useTheme();
-  const fg = selected ? colors.onAccent : colors.text;
+  const fg = selected ? colors.accent : colors.textSecondary;
   return (
     <PressableScale
       onPress={() => {
@@ -32,7 +32,7 @@ export const Chip = ({ label, selected, onPress, icon: Icon, leading, count }: C
         styles.chip,
         {
           borderRadius: radius.pill,
-          backgroundColor: selected ? colors.accent : colors.surfaceElevated,
+          backgroundColor: selected ? colors.accentSoft : colors.surface,
           borderColor: selected ? colors.accent : colors.border,
         },
       ]}
@@ -40,11 +40,11 @@ export const Chip = ({ label, selected, onPress, icon: Icon, leading, count }: C
       <View style={styles.row}>
         {Icon ? <Icon size={14} color={fg} fill={selected ? fg : 'transparent'} /> : null}
         {leading}
-        <AppText variant="callout" color={fg}>
+        <AppText variant="callout" color={selected ? colors.accent : colors.text}>
           {label}
         </AppText>
         {count !== undefined ? (
-          <AppText variant="caption" color={selected ? colors.onAccent : colors.textTertiary}>
+          <AppText variant="caption" color={selected ? colors.accent : colors.textTertiary}>
             {count}
           </AppText>
         ) : null}
@@ -54,6 +54,6 @@ export const Chip = ({ label, selected, onPress, icon: Icon, leading, count }: C
 };
 
 const styles = StyleSheet.create({
-  chip: { paddingHorizontal: 14, height: 36, justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth },
+  chip: { paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', borderWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

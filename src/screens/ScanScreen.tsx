@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult, type BarcodeType } from 'expo-camera';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Camera, CheckCircle2, Flashlight, FlashlightOff, Keyboard, X } from 'lucide-react-native';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,11 +9,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
+import { CategoryIcon } from '@/components/CategoryIcon';
 import { FORMAT_BY_ID } from '@/constants/barcodeFormats';
+import { OTHER_CATEGORY_ID } from '@/constants/categories';
+import { useCategories } from '@/hooks/useCategories';
 import { useT } from '@/hooks/useT';
 import { fromScannerType } from '@/services/barcodeService';
+import { deleteTempFile } from '@/services/imageService';
+import { analyzeCardImage, canReadCardDesign } from '@/services/scanService';
 import { haptics } from '@/services/hapticsService';
+import { useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
+import { findCardWithCode } from '@/utils/duplicates';
 import type { BarcodeFormat } from '@/types';
 import { formatCodeForDisplay } from '@/utils/text';
 
@@ -39,12 +46,45 @@ export const ScanScreen = () => {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { colors, radius } = useTheme();
+  const { byId, label } = useCategories();
   const [permission, requestPermission] = useCameraPermissions();
   const [focused, setFocused] = useState(true);
   const [torch, setTorch] = useState(false);
   const [mountError, setMountError] = useState(false);
   const [result, setResult] = useState<{ format: BarcodeFormat; value: string } | null>(null);
+  /** Color and name read from one still photo of the card, taken right after the code is found. */
+  const [design, setDesign] = useState<{ name: string | null; color: string | null; categoryId: string } | null>(null);
+  const [reading, setReading] = useState(false);
   const lock = useRef(false);
+  const camera = useRef<CameraView>(null);
+  const scanId = useRef(0);
+  const mounted = useRef(true);
+  useEffect(
+    () => () => {
+      mounted.current = false;
+    },
+    [],
+  );
+
+  /** Takes one photo, reads the card's color and name from it on device, then deletes the photo. */
+  const readDesign = useCallback(async (id: number) => {
+    if (!canReadCardDesign || !camera.current) return;
+    setReading(true);
+    let uri: string | null = null;
+    try {
+      const photo = await camera.current.takePictureAsync({ quality: 0.6, shutterSound: false, skipProcessing: false });
+      uri = photo?.uri ?? null;
+      if (!uri) return;
+      const analysis = await analyzeCardImage(uri);
+      if (mounted.current && id === scanId.current)
+        setDesign({ name: analysis.name, color: analysis.color, categoryId: analysis.categoryId });
+    } catch {
+      // Reading the design is a bonus: the scanned code is kept either way.
+    } finally {
+      deleteTempFile(uri);
+      if (mounted.current && id === scanId.current) setReading(false);
+    }
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -53,24 +93,54 @@ export const ScanScreen = () => {
     }, []),
   );
 
-  const onScanned = useCallback((scan: BarcodeScanningResult) => {
-    if (lock.current || !scan.data) return;
-    const mapped = fromScannerType(String(scan.type), scan.data);
-    if (!mapped) return;
-    lock.current = true;
-    haptics.success();
-    setResult(mapped);
-  }, []);
+  const onScanned = useCallback(
+    (scan: BarcodeScanningResult) => {
+      if (lock.current || !scan.data) return;
+      const mapped = fromScannerType(String(scan.type), scan.data);
+      if (!mapped) return;
+      lock.current = true;
+      haptics.success();
+      setResult(mapped);
+      scanId.current += 1;
+      void readDesign(scanId.current);
+    },
+    [readDesign],
+  );
 
   const rescan = () => {
+    scanId.current += 1;
     setResult(null);
+    setDesign(null);
+    setReading(false);
     lock.current = false;
+  };
+
+  const cards = useWalletStore((s) => s.cards);
+  /** A card that already has the scanned code: shown right away instead of creating a duplicate. */
+  const existingId = result ? findCardWithCode(cards, result.value) : null;
+  const existing = existingId ? cards.find((c) => c.id === existingId) : undefined;
+
+  const openExisting = () => {
+    if (!existing) return;
+    haptics.light();
+    router.dismissTo('/');
+    setTimeout(() => router.push({ pathname: '/card/[id]', params: { id: existing.id } }), 350);
   };
 
   const useCode = () => {
     if (!result) return;
     haptics.light();
-    router.push({ pathname: '/add/form', params: { mode: 'scan', code: result.value, format: result.format } });
+    router.push({
+      pathname: '/add/form',
+      params: {
+        mode: 'scan',
+        code: result.value,
+        format: result.format,
+        ...(design?.name ? { name: design.name } : {}),
+        ...(design?.color ? { color: design.color } : {}),
+        ...(design && design.categoryId !== OTHER_CATEGORY_ID ? { categoryId: design.categoryId } : {}),
+      },
+    });
     // Allow a new scan if the user comes back.
     setTimeout(rescan, 400);
   };
@@ -122,6 +192,7 @@ export const ScanScreen = () => {
   return (
     <View style={styles.flex}>
       <CameraView
+        ref={camera}
         style={StyleSheet.absoluteFill}
         facing="back"
         active={focused}
@@ -187,8 +258,10 @@ export const ScanScreen = () => {
           ]}
         >
           <View style={styles.sheetHead}>
-            <CheckCircle2 size={22} color={colors.accent} />
-            <AppText variant="subheading">{t('scan.success')}</AppText>
+            <CheckCircle2 size={22} color={existing ? colors.warning : colors.accent} />
+            <AppText variant="subheading" style={styles.flexText} numberOfLines={2}>
+              {existing ? t('duplicate.exists', { name: existing.name }) : t('scan.success')}
+            </AppText>
           </View>
           <View
             style={[
@@ -203,7 +276,44 @@ export const ScanScreen = () => {
               {formatCodeForDisplay(result.value)}
             </AppText>
           </View>
-          <Button label={t('scan.useCode')} onPress={useCode} />
+          {canReadCardDesign && !existing ? (
+            <View style={styles.designRow}>
+              {reading ? (
+                <>
+                  <ActivityIndicator size="small" color={colors.textSecondary} />
+                  <AppText variant="caption" color="textSecondary">
+                    {t('scan.readingDesign')}
+                  </AppText>
+                </>
+              ) : design?.color || design?.name || (design && design.categoryId !== OTHER_CATEGORY_ID) ? (
+                <>
+                  {design.color ? (
+                    <View
+                      style={[styles.swatch, { backgroundColor: design.color, borderColor: colors.borderStrong }]}
+                    />
+                  ) : null}
+                  <AppText variant="callout" numberOfLines={1} style={styles.flexText}>
+                    {design.name ?? t('scan.designColorOnly')}
+                  </AppText>
+                  {design.categoryId !== OTHER_CATEGORY_ID && byId[design.categoryId] ? (
+                    <View
+                      style={[styles.catChip, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }]}
+                    >
+                      <CategoryIcon name={byId[design.categoryId]!.icon} size={12} color={colors.textSecondary} />
+                      <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+                        {label(byId[design.categoryId])}
+                      </AppText>
+                    </View>
+                  ) : null}
+                </>
+              ) : null}
+            </View>
+          ) : null}
+          {existing ? (
+            <Button label={t('duplicate.open')} onPress={openExisting} />
+          ) : (
+            <Button label={t('scan.useCode')} onPress={useCode} disabled={reading} />
+          )}
           <Button label={t('scan.rescan')} variant="ghost" onPress={rescan} size="md" />
         </Animated.View>
       )}
@@ -243,6 +353,19 @@ const styles = StyleSheet.create({
   },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   codeBox: { padding: 14, gap: 4, borderWidth: StyleSheet.hairlineWidth },
+  designRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 24 },
+  swatch: { width: 24, height: 24, borderRadius: 7, borderWidth: 1 },
+  flexText: { flex: 1 },
+  catChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 9,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 1,
+    maxWidth: '45%',
+  },
   permission: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 28, gap: 12 },
   permIcon: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
   permActions: { alignSelf: 'stretch', gap: 10, marginTop: 16 },

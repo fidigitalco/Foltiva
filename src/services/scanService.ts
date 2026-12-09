@@ -3,7 +3,8 @@ import { Platform } from 'react-native';
 
 import { ImageCodeReader } from '../../modules/image-code-reader';
 import type { BarcodeFormat } from '@/types';
-import { guessCardName } from '@/utils/guessCardName';
+import { BUILT_IN_CATEGORIES, OTHER_CATEGORY_ID } from '@/constants/categories';
+import { recognizeCard } from '@/utils/cardRecognition';
 import { fromScannerType } from './barcodeService';
 
 export interface DetectedCode {
@@ -15,6 +16,10 @@ export interface ImageCardAnalysis {
   code: DetectedCode | null;
   /** Card / store name read from the printed text, when it can be recognised. */
   name: string | null;
+  /** The card's own main color (#RRGGBB), read from the photo when possible. */
+  color: string | null;
+  /** Suggested built-in category (Other when nothing points anywhere). */
+  categoryId: string;
 }
 
 /**
@@ -38,6 +43,9 @@ export const detectCodeInImage = async (uri: string): Promise<DetectedCode | nul
  * Reads a card photo on device: the barcode/QR code and, where supported, the card name from
  * its printed text. The photo is only read, never stored.
  */
+/** True when this build can read a card's color and name from a photo (iOS with the native reader). */
+export const canReadCardDesign = !!ImageCodeReader;
+
 export const analyzeCardImage = async (uri: string): Promise<ImageCardAnalysis> => {
   if (ImageCodeReader) {
     const result = await ImageCodeReader.analyzeAsync(uri);
@@ -48,7 +56,10 @@ export const analyzeCardImage = async (uri: string): Promise<ImageCardAnalysis> 
       code = fromScannerType(c.type, c.data);
       if (code) break;
     }
-    return { code, name: guessCardName(result.lines, code ? [code.value] : []) };
+    const color = result.color && /^#[0-9A-F]{6}$/i.test(result.color) ? result.color.toUpperCase() : null;
+    const { name, categoryKey } = recognizeCard(result.lines, result.allLines ?? [], code ? [code.value] : []);
+    const categoryId = BUILT_IN_CATEGORIES.find((c) => c.key === categoryKey)?.id ?? OTHER_CATEGORY_ID;
+    return { code, name, color, categoryId };
   }
-  return { code: await detectCodeInImage(uri), name: null };
+  return { code: await detectCodeInImage(uri), name: null, color: null, categoryId: OTHER_CATEGORY_ID };
 };

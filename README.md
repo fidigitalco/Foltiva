@@ -78,7 +78,7 @@ Foltiva is local-first: no account, no backend, no analytics/ads/tracking SDKs, 
   safety, permissions, export/deletion behavior, release checklist. **Android note:** `expo-camera` bundles Google ML
   Kit, which may send usage/performance metrics to Google, so don't claim "no data collected" on Play without checking.
 - [`docs/DATA_SECURITY.md`](docs/DATA_SECURITY.md): storage protections, SQLCipher evaluation, local storage vs. OS backups.
-- [`docs/MONETIZATION.md`](docs/MONETIZATION.md): Free (20 cards) vs Lifetime Pro, the never-lock-out policy,
+- [`docs/MONETIZATION.md`](docs/MONETIZATION.md): Free (7 cards) vs Lifetime Pro, the never-lock-out policy,
   the `EntitlementProvider` abstraction and the RevenueCat vs StoreKit/Play Billing trade-offs. No payments are implemented.
 
 ## Barcodes are real
@@ -90,17 +90,14 @@ rendering the app's SVG to a bitmap and decoding it with ZXing.
 
 ## Brand
 
-The logo is a "K" built from cards: a white card standing on edge and two emerald cards fanned out from it,
-the front one stacked over the back one. All variants come from one geometric definition in
-`scripts/generate-brand.py`, which writes the SVGs in `assets/brand/`:
+The logo is a wallet with two bank-style cards tucked into it (a dark card behind, an emerald card with a chip in
+front) on a light tile. All variants come from one geometric definition in `scripts/generate-brand.py`, which writes
+the SVGs in `assets/brand/` and the app icon PNGs in `assets/`. In the app, `src/components/AppLogo.tsx` draws the
+same mark with react-native-svg, and `BrandLockup` adds the "Foltiva" wordmark.
 
-- `foltiva-icon.svg`: rounded app tile, for docs and store listings
-- `foltiva-icon-ios.svg`: full-bleed square (iOS applies its own corner mask)
-- `foltiva-mark.svg` / `foltiva-mark-mono.svg`: mark only, transparent, color and single-color
-- `android-foreground.svg` / `android-background.svg` / `android-monochrome.svg`: adaptive icon layers, mark inside the safe zone
-
-The app icon PNGs in `assets/` are rendered from these (the iOS icon is flattened to RGB, since App Store icons can't have alpha).
-In the app, `src/components/FoltivaLogo.tsx` draws the same mark with react-native-svg.
+UI colors live in `src/theme/tokens.ts`. Dark is the primary look: background `#101211`, surface `#1C211F`,
+elevated `#222825`, borders `#292F2C`, text `#F5F6F5` / `#858B89`, and one emerald accent `#31D6A0` used only for
+active states and primary actions.
 
 ## Known platform limitation
 

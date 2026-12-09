@@ -12,7 +12,7 @@ interface SearchBarProps {
 export const SearchBar = ({ value, onChangeText, placeholder }: SearchBarProps) => {
   const { colors, radius, typography } = useTheme();
   return (
-    <View style={[styles.wrap, { backgroundColor: colors.input, borderColor: colors.border, borderRadius: radius.md }]}>
+    <View style={[styles.wrap, { backgroundColor: colors.input, borderColor: colors.border, borderRadius: radius.lg }]}>
       <Search size={18} color={colors.textTertiary} />
       <TextInput
         value={value}
@@ -48,8 +48,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 14,
-    height: 46,
-    borderWidth: StyleSheet.hairlineWidth,
+    minHeight: 48,
+    borderWidth: 1,
   },
   input: { flex: 1, paddingVertical: 0, height: '100%' },
   clear: { width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },

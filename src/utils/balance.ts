@@ -27,3 +27,14 @@ export const formatDelta = (delta: number, locale: string): string =>
 
 /** Amount as editable text (no grouping), e.g. 1250.5 → "1250.5". */
 export const amountToInput = (n: number | null): string => (n === null ? '' : String(n));
+
+/** Money with two decimals and the currency sign in front: "₼2.30". */
+export const formatMoney = (n: number, currency: string, locale: string): string => {
+  let body: string;
+  try {
+    body = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(n));
+  } catch {
+    body = Math.abs(n).toFixed(2);
+  }
+  return `${n < 0 ? '−' : ''}${currency}${body}`;
+};

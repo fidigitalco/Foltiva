@@ -11,14 +11,23 @@ import { canAddCard, countLimitedCards } from '@/entitlements/plans';
 import { clearTemporaryBackups } from '@/services/backupService';
 import { deleteAllImages, deleteImage, persistImage } from '@/services/imageService';
 import type { BalanceEntry, Card, CardDraft, Category } from '@/types';
+import { findCardWithCode } from '@/utils/duplicates';
 import { createId } from '@/utils/id';
 import { useEntitlementStore } from './entitlementStore';
+import { useReceiptStore } from './receiptStore';
 import { useSettingsStore } from './settingsStore';
 
 /** Thrown when a free user tries to create a card beyond the free limit. */
 export class CardLimitError extends Error {
   constructor() {
     super('card-limit');
+  }
+}
+
+/** Thrown when a card with the same code already exists; carries that card. */
+export class DuplicateCardError extends Error {
+  constructor(public readonly existing: Card) {
+    super('duplicate-card');
   }
 }
 
@@ -102,6 +111,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
         cardRepository.getAll(),
         categoryRepository.getAll(),
         balanceRepository.getAll(),
+        useReceiptStore.getState().load(),
       ]);
       set({ cards, categories, balanceHistory, status: 'ready' });
     } catch (error) {
@@ -114,6 +124,9 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     if (!canAddCard(countLimitedCards(get().cards), useEntitlementStore.getState().isPro)) throw new CardLimitError();
     const pro = isPro();
     const sanitized = sanitize(input);
+    const duplicateId = findCardWithCode(get().cards, sanitized.barcodeValue);
+    const duplicate = duplicateId ? get().cards.find((c) => c.id === duplicateId) : undefined;
+    if (duplicate) throw new DuplicateCardError(duplicate);
     // Card icons and balances are Pro; the UI locks them, this keeps the rule in one place too.
     const draft = pro ? sanitized : { ...sanitized, icon: null, balance: null, balanceUnit: null };
     const now = Date.now();
@@ -140,6 +153,9 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     const existing = get().cards.find((c) => c.id === id);
     if (!existing) throw new Error('Card not found');
     const sanitized = sanitize(input);
+    const duplicateId = findCardWithCode(get().cards, sanitized.barcodeValue, id);
+    const duplicate = duplicateId ? get().cards.find((c) => c.id === duplicateId) : undefined;
+    if (duplicate) throw new DuplicateCardError(duplicate);
     // Without Pro, existing icons and balances are kept as they are (never removed, never changed).
     const draft = isPro()
       ? sanitized
@@ -201,6 +217,8 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     const at = Date.now();
     set((s) => ({ cards: s.cards.map((c) => (c.id === id ? { ...c, lastUsedAt: at } : c)) }));
     cardRepository.markUsed(id, at).catch(() => undefined);
+    // Remembered per day so the shopping history can tell when a card wasn't shown at the till.
+    useReceiptStore.getState().logCardUse(id, at);
   },
 
   removeDemoCards: async () => {
@@ -245,6 +263,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
   eraseAllData: async () => {
     await cardRepository.removeAll();
     await balanceRepository.removeAll();
+    await useReceiptStore.getState().eraseAll();
     await categoryRepository.removeCustom();
     await settingsRepository.clear();
     // Keep the wallet empty afterwards instead of re-adding demo cards.

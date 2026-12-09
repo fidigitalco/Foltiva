@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -25,6 +25,7 @@ export const TextField = ({
   ...rest
 }: TextFieldProps) => {
   const { colors, radius, typography } = useTheme();
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.wrap}>
       <View style={styles.labelRow}>
@@ -43,7 +44,7 @@ export const TextField = ({
           {
             backgroundColor: colors.input,
             borderRadius: radius.md,
-            borderColor: error ? colors.danger : colors.border,
+            borderColor: error ? colors.danger : focused ? colors.accent : colors.borderStrong,
             minHeight: multiline ? 96 : 50,
             alignItems: multiline ? 'flex-start' : 'center',
           },
@@ -63,6 +64,14 @@ export const TextField = ({
             style,
           ]}
           {...rest}
+          onFocus={(e) => {
+            setFocused(true);
+            rest.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            rest.onBlur?.(e);
+          }}
         />
         {trailing}
       </View>

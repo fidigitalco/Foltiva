@@ -4,6 +4,7 @@ import {
   entitlementProvider,
   NO_ENTITLEMENT,
   PRO_LIFETIME_PRODUCT_ID,
+  TEST_PURCHASES,
   type EntitlementSnapshot,
   type ProProduct,
   type PurchaseResult,
@@ -57,7 +58,7 @@ export const useEntitlementStore = create<EntitlementState>((set) => ({
   },
 
   setDeveloperPro: async (isPro) => {
-    if (!__DEV__ || !entitlementProvider.setDeveloperOverride) return;
+    if (!TEST_PURCHASES || !entitlementProvider.setDeveloperOverride) return;
     const snapshot = await entitlementProvider.setDeveloperOverride(isPro);
     set({ ...snapshot });
   },

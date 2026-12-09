@@ -25,57 +25,54 @@ export interface ThemeColors {
   shadow: string;
 }
 
-const emerald = {
-  400: '#34D399',
-  500: '#10B981',
-  600: '#059669',
-  700: '#047857',
-};
-
+/**
+ * Foltiva palette. Dark is the primary, premium look: near-black green-greys with one emerald
+ * accent used sparingly (active states, primary actions). Light mirrors it for system light mode.
+ */
 export const palettes: Record<ColorScheme, ThemeColors> = {
   dark: {
-    background: '#0E0F11',
-    surface: '#17181B',
-    surfaceElevated: '#1E2024',
-    surfacePressed: '#25272C',
-    border: 'rgba(255,255,255,0.07)',
-    borderStrong: 'rgba(255,255,255,0.14)',
-    text: '#F4F5F6',
-    textSecondary: '#A1A4AB',
-    textTertiary: '#6B6F78',
-    accent: emerald[400],
-    accentPressed: emerald[500],
-    accentSoft: 'rgba(52,211,153,0.12)',
-    onAccent: '#04130D',
-    danger: '#F87171',
-    dangerSoft: 'rgba(248,113,113,0.12)',
-    warning: '#FBBF24',
+    background: '#101211',
+    surface: '#1C211F',
+    surfaceElevated: '#222825',
+    surfacePressed: '#2A312E',
+    border: '#292F2C',
+    borderStrong: '#36403C',
+    text: '#F5F6F5',
+    textSecondary: '#858B89',
+    textTertiary: '#5F6663',
+    accent: '#31D6A0',
+    accentPressed: '#25B987',
+    accentSoft: 'rgba(49,214,160,0.12)',
+    onAccent: '#06140F',
+    danger: '#F07A72',
+    dangerSoft: 'rgba(240,122,114,0.12)',
+    warning: '#F2C14E',
     overlay: 'rgba(0,0,0,0.6)',
-    tabBar: 'rgba(20,21,24,0.96)',
-    input: '#1A1C1F',
+    tabBar: '#151816',
+    input: '#1C211F',
     shadow: '#000000',
   },
   light: {
-    background: '#F5F5F3',
+    background: '#F4F5F4',
     surface: '#FFFFFF',
     surfaceElevated: '#FFFFFF',
-    surfacePressed: '#EDEDEA',
-    border: 'rgba(15,17,20,0.08)',
-    borderStrong: 'rgba(15,17,20,0.16)',
-    text: '#111214',
-    textSecondary: '#5C6068',
-    textTertiary: '#8D9199',
-    accent: emerald[600],
-    accentPressed: emerald[700],
-    accentSoft: 'rgba(5,150,105,0.10)',
+    surfacePressed: '#ECEEED',
+    border: '#E2E5E3',
+    borderStrong: '#CDD2CF',
+    text: '#101211',
+    textSecondary: '#5E6563',
+    textTertiary: '#8C9290',
+    accent: '#0B8C64',
+    accentPressed: '#08724F',
+    accentSoft: 'rgba(11,140,100,0.10)',
     onAccent: '#FFFFFF',
-    danger: '#DC2626',
-    dangerSoft: 'rgba(220,38,38,0.08)',
-    warning: '#D97706',
+    danger: '#D63B31',
+    dangerSoft: 'rgba(214,59,49,0.08)',
+    warning: '#B7791F',
     overlay: 'rgba(0,0,0,0.4)',
-    tabBar: 'rgba(255,255,255,0.97)',
+    tabBar: '#FFFFFF',
     input: '#FFFFFF',
-    shadow: '#1B1D21',
+    shadow: '#1B1D1C',
   },
 };
 
@@ -97,6 +94,9 @@ export const radius = {
   lg: 16,
   xl: 20,
   xxl: 28,
+  /** Card faces: tiles and the hero card share these so every card reads as one family. */
+  card: 18,
+  cardHero: 24,
   pill: 999,
 } as const;
 
@@ -111,7 +111,7 @@ const make = (size: number, weight: TextStyle['fontWeight'], lineHeight: number,
 });
 
 export const typography = {
-  display: make(34, '700', 40, -0.8),
+  display: make(32, '700', 38, -0.8),
   title: make(28, '700', 34, -0.6),
   heading: make(20, '600', 26, -0.3),
   subheading: make(17, '600', 22, -0.2),

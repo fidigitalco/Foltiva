@@ -13,6 +13,7 @@ export default function TabsLayout() {
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
     >
       <Tabs.Screen name="index" options={{ title: t('tabs.wallet') }} />
+      <Tabs.Screen name="purchases" options={{ title: t('tabs.purchases') }} />
       <Tabs.Screen name="categories" options={{ title: t('tabs.categories') }} />
       <Tabs.Screen name="settings" options={{ title: t('tabs.settings') }} />
     </Tabs>

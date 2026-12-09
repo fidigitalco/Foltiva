@@ -147,7 +147,7 @@ export const AboutScreen = () => {
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
         <View style={styles.aboutHero}>
           <View style={styles.logo}>
-            <AppLogo size={96} />
+            <AppLogo size={96} tile />
           </View>
           <AppText variant="title">{APP_FULL_NAME}</AppText>
           <AppText variant="micro" color="accent" style={styles.tagline}>

@@ -19,22 +19,22 @@ const cards = (user: number, demo = 0) => [
   ...Array.from({ length: demo }, () => ({ isDemo: true })),
 ];
 
-test('free limit is 20 user cards', () => {
-  assert.equal(FREE_CARD_LIMIT, 20);
-  assert.equal(cardLimitFor(false), 20);
+test('free limit is 7 user cards', () => {
+  assert.equal(FREE_CARD_LIMIT, 7);
+  assert.equal(cardLimitFor(false), 7);
   assert.equal(cardLimitFor(true), null);
 });
 
 test('demo cards never count toward the limit', () => {
   assert.equal(countLimitedCards(cards(3, 6)), 3);
-  assert.equal(canAddCard(countLimitedCards(cards(19, 6)), false), true);
+  assert.equal(canAddCard(countLimitedCards(cards(6, 6)), false), true);
 });
 
 test('free users can add up to the limit, not beyond', () => {
   assert.equal(canAddCard(0, false), true);
-  assert.equal(canAddCard(19, false), true);
-  assert.equal(canAddCard(20, false), false);
-  assert.equal(remainingSlots(18, false), 2);
+  assert.equal(canAddCard(6, false), true);
+  assert.equal(canAddCard(7, false), false);
+  assert.equal(remainingSlots(5, false), 2);
   assert.equal(remainingSlots(25, false), 0);
 });
 
@@ -75,4 +75,18 @@ test('palette options: free ones always, Pro ones need Pro, the current value st
   assert.equal(canUseOption('#999', free, true), true);
   assert.equal(canUseOption('#999', free, false, '#999'), true);
   assert.equal(canUseOption<string | null>('gem', [], false, null), false);
+});
+
+test('the same code is found regardless of spaces and case', async () => {
+  const { findCardWithCode } = await import('../src/utils/duplicates.ts');
+  const list = [
+    { id: 'a', barcodeValue: '2900 0104 8213 6' },
+    { id: 'b', barcodeValue: 'member-42' },
+    { id: 'c', barcodeValue: null },
+  ];
+  assert.equal(findCardWithCode(list, '2900010482136'), 'a');
+  assert.equal(findCardWithCode(list, 'MEMBER-42'), 'b');
+  assert.equal(findCardWithCode(list, 'MEMBER-42', 'b'), null);
+  assert.equal(findCardWithCode(list, '123'), null);
+  assert.equal(findCardWithCode(list, ''), null);
 });

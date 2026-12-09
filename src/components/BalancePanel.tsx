@@ -119,6 +119,9 @@ export const BalancePanel = ({ card }: { card: Card }) => {
           <AppText variant="title" style={styles.amount}>
             {hasBalance ? formatBalance(card.balance!, card.balanceUnit, locale) : '—'}
           </AppText>
+          <AppText variant="caption" color="textTertiary">
+            {t('balance.manualNote')}
+          </AppText>
         </View>
         {!editing ? (
           <Button

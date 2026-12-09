@@ -74,6 +74,55 @@ const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
       CREATE INDEX IF NOT EXISTS idx_balance_card ON balance_history(card_id, recorded_at);
     `);
   },
+  // v4 — shopping history: receipts (with their photo, raw OCR and the user's corrections),
+  // receipt items, and a log of when each card was shown.
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS receipts (
+        id TEXT PRIMARY KEY NOT NULL,
+        source TEXT NOT NULL,
+        status TEXT NOT NULL,
+        merchant TEXT,
+        card_id TEXT,
+        category_id TEXT NOT NULL,
+        total REAL,
+        currency TEXT NOT NULL,
+        purchased_at INTEGER NOT NULL,
+        fiscal_id TEXT,
+        tax_id TEXT,
+        image_uri TEXT,
+        ocr_json TEXT,
+        parsed_json TEXT,
+        edited_fields TEXT NOT NULL DEFAULT '[]',
+        note TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_receipts_date ON receipts(purchased_at);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_receipts_fiscal ON receipts(fiscal_id) WHERE fiscal_id IS NOT NULL;
+      CREATE INDEX IF NOT EXISTS idx_receipts_card ON receipts(card_id);
+      CREATE TABLE IF NOT EXISTS receipt_items (
+        id TEXT PRIMARY KEY NOT NULL,
+        receipt_id TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        raw_text TEXT,
+        name TEXT NOT NULL,
+        product_key TEXT NOT NULL,
+        quantity REAL NOT NULL,
+        unit TEXT,
+        unit_price REAL,
+        total REAL NOT NULL,
+        edited INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX IF NOT EXISTS idx_items_receipt ON receipt_items(receipt_id, position);
+      CREATE INDEX IF NOT EXISTS idx_items_product ON receipt_items(product_key);
+      CREATE TABLE IF NOT EXISTS card_uses (
+        card_id TEXT NOT NULL,
+        used_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_card_uses ON card_uses(card_id, used_at);
+    `);
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

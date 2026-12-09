@@ -31,6 +31,17 @@ export const persistImage = async (sourceUri: string): Promise<string> => {
   return target.uri;
 };
 
+/** Deletes a temporary file (e.g. a camera still taken only to read a card). Never throws. */
+export const deleteTempFile = (uri: string | null | undefined): void => {
+  if (!uri) return;
+  try {
+    const file = new File(uri);
+    if (file.exists) file.delete();
+  } catch {
+    // Best-effort cleanup; the OS clears the cache folder anyway.
+  }
+};
+
 export const deleteImage = (uri: string | null | undefined): void => {
   if (!isManagedImage(uri)) return;
   try {

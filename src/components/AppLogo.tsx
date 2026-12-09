@@ -1,4 +1,7 @@
+import { StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
+
+import { AppText } from './AppText';
 
 interface AppLogoProps {
   size: number;
@@ -29,3 +32,18 @@ export const AppLogo = ({ size, tile = true }: AppLogoProps) => (
     </G>
   </Svg>
 );
+
+/** App icon plus the "Foltiva" wordmark, as used in the wallet header. */
+export const BrandLockup = ({ size = 30 }: { size?: number }) => (
+  <View style={styles.lockup} accessibilityRole="header" accessibilityLabel="Foltiva">
+    <AppLogo size={size} />
+    <AppText variant="heading" style={styles.wordmark}>
+      Foltiva
+    </AppText>
+  </View>
+);
+
+const styles = StyleSheet.create({
+  lockup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  wordmark: { fontWeight: '700', letterSpacing: -0.6 },
+});

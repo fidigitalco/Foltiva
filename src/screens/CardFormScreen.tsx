@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ImagePlus, Lock, Trash2 } from 'lucide-react-native';
+import { ArrowUpRight, ImagePlus, Lock, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
@@ -40,7 +40,8 @@ import { normalizeBarcodeValue, parseFormat } from '@/services/barcodeService';
 import { haptics } from '@/services/hapticsService';
 import { useEntitlementStore } from '@/store/entitlementStore';
 import { toast } from '@/store/toastStore';
-import { CardLimitError, useWalletStore } from '@/store/walletStore';
+import { CardLimitError, DuplicateCardError, useWalletStore } from '@/store/walletStore';
+import { findCardWithCode } from '@/utils/duplicates';
 import { useTheme } from '@/theme/ThemeProvider';
 import { confirm } from '@/utils/confirm';
 import type { BarcodeFormat, CardDesign, CardDraft, CategoryIconName } from '@/types';
@@ -58,6 +59,9 @@ type Params = {
   format?: string;
   imageUri?: string;
   categoryId?: string;
+  /** Read from the card during a camera scan. */
+  name?: string;
+  color?: string;
 };
 
 /** Suggests a symbology from what the user typed, until they pick one explicitly. */
@@ -89,13 +93,14 @@ export const CardFormScreen = () => {
 
   const initial = useMemo(
     () => ({
-      name: editing?.name ?? '',
+      name: editing?.name ?? (params.name ? params.name.slice(0, 40) : ''),
       hasCode: editing ? !!editing.barcodeValue : mode !== 'nocode',
       code: editing?.barcodeValue ?? params.code ?? '',
       format: editing?.barcodeFormat ?? initialFormat ?? ('code128' as BarcodeFormat),
       categoryId:
         editing?.categoryId ?? (params.categoryId && byId[params.categoryId] ? params.categoryId : OTHER_CATEGORY_ID),
-      color: editing?.color ?? DEFAULT_CARD_COLOR,
+      color:
+        editing?.color ?? (params.color && /^#[0-9A-F]{6}$/i.test(params.color) ? params.color : DEFAULT_CARD_COLOR),
       design: editing?.design ?? ('classic' as CardDesign),
       icon: editing?.icon ?? null,
       balance: amountToInput(editing?.balance ?? null),
@@ -166,10 +171,24 @@ export const CardFormScreen = () => {
   const palette = ALL_CARD_COLORS.some((c) => c.toLowerCase() === color.toLowerCase())
     ? ALL_CARD_COLORS
     : [color, ...ALL_CARD_COLORS];
+  const allCards = useWalletStore((s) => s.cards);
+  // Spot a card that already has this code as soon as it's scanned or typed.
+  const duplicateId = hasCode
+    ? findCardWithCode(allCards, validation?.ok ? validation.value : code, editing?.id)
+    : null;
+  const duplicate = duplicateId ? allCards.find((c) => c.id === duplicateId) : undefined;
+  const openDuplicate = () => {
+    if (!duplicate) return;
+    savedRef.current = true;
+    router.dismissTo('/');
+    setTimeout(() => router.push({ pathname: '/card/[id]', params: { id: duplicate.id } }), 350);
+  };
   const codeError =
     validation && !validation.ok && (submitted || code.trim().length > 0)
       ? t(validation.errorKey as TranslationKey, validation.params)
-      : null;
+      : duplicate
+        ? t('duplicate.inForm', { name: duplicate.name })
+        : null;
 
   const dirty =
     name !== initial.name ||
@@ -233,7 +252,7 @@ export const CardFormScreen = () => {
 
   const save = async () => {
     setSubmitted(true);
-    if (!name.trim() || (validation && !validation.ok) || balanceError) {
+    if (!name.trim() || (validation && !validation.ok) || balanceError || duplicate) {
       haptics.error();
       return;
     }
@@ -275,6 +294,8 @@ export const CardFormScreen = () => {
       if (e instanceof CardLimitError) {
         toast.error(t('pro.limitReached.title'));
         router.push('/pro');
+      } else if (e instanceof DuplicateCardError) {
+        toast.info(t('duplicate.exists', { name: e.existing.name }));
       } else {
         toast.error(t('error.generic'));
       }
@@ -417,6 +438,15 @@ export const CardFormScreen = () => {
                   mono
                   multiline={FORMAT_BY_ID[format].kind === 'matrix'}
                 />
+                {duplicate ? (
+                  <Button
+                    label={t('duplicate.open')}
+                    variant="secondary"
+                    size="md"
+                    icon={ArrowUpRight}
+                    onPress={openDuplicate}
+                  />
+                ) : null}
               </Animated.View>
             ) : (
               <AppText variant="caption" color="textTertiary">
@@ -508,6 +538,9 @@ export const CardFormScreen = () => {
             ) : (
               <ProRow label={t('balance.track')} onPress={openPro} />
             )}
+            <AppText variant="caption" color="textTertiary">
+              {t('balance.manualNote')}
+            </AppText>
           </Section>
 
           <Section title={t('form.image')} optional={t('common.optional')}>

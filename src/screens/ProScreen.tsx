@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { countLimitedCards, FREE_CARD_LIMIT, PRO_FEATURES, type ProFeature } from '@/entitlements/plans';
+import { countLimitedCards, FREE_CARD_LIMIT, PRO_FEATURES, TEST_PURCHASES, type ProFeature } from '@/entitlements';
 import { useT } from '@/hooks/useT';
 import type { TranslationKey } from '@/i18n';
 import { haptics } from '@/services/hapticsService';
@@ -204,7 +204,7 @@ export const ProScreen = () => {
               </AppText>
             ) : (
               <AppText variant="caption" color="textTertiary" style={styles.center}>
-                {t('pro.oneTime')}
+                {TEST_PURCHASES ? t('pro.testNote') : t('pro.oneTime')}
               </AppText>
             )}
           </View>
@@ -218,7 +218,7 @@ export const ProScreen = () => {
           disabled={busy !== null}
         />
 
-        {__DEV__ ? (
+        {TEST_PURCHASES ? (
           <View style={[styles.dev, { borderColor: colors.borderStrong, borderRadius: radius.lg }]}>
             <AppText variant="caption" color="textSecondary" style={styles.flex}>
               {t('pro.dev.simulate')}

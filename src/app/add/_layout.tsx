@@ -9,6 +9,7 @@ export default function AddLayout() {
       <Stack.Screen name="index" />
       <Stack.Screen name="scan" options={{ contentStyle: { backgroundColor: '#000000' } }} />
       <Stack.Screen name="photo" />
+      <Stack.Screen name="pass" />
       <Stack.Screen name="form" />
     </Stack>
   );

@@ -17,7 +17,7 @@ export const BootScreen = () => {
 
   return (
     <View style={[styles.wrap, { backgroundColor: colors.background }]}>
-      <AppLogo size={80} />
+      <AppLogo size={88} tile />
       {status === 'error' ? (
         <View style={styles.error}>
           <AppText variant="heading" align="center">

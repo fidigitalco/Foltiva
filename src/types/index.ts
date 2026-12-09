@@ -125,6 +125,62 @@ export interface BalanceEntry {
   recordedAt: number;
 }
 
+/** Where a purchase record came from. */
+export type ReceiptSource = 'receipt' | 'manual' | 'afterUse';
+
+/**
+ * 'needsReview' until the user confirms it. Values read by OCR are never shown as confirmed
+ * before that.
+ */
+export type ReceiptStatus = 'needsReview' | 'confirmed';
+
+export type ReceiptField = 'merchant' | 'total' | 'purchasedAt' | 'categoryId' | 'cardId';
+
+/** One purchase: a scanned receipt (photo + raw OCR + corrections) or a manually entered spend. */
+export interface Receipt {
+  id: string;
+  source: ReceiptSource;
+  status: ReceiptStatus;
+  merchant: string | null;
+  /** The wallet card of this store, when linked. */
+  cardId: string | null;
+  categoryId: string;
+  total: number | null;
+  currency: string;
+  purchasedAt: number;
+  /** e-kassa fiscal id: the same receipt can't be saved twice. */
+  fiscalId: string | null;
+  taxId: string | null;
+  /** The receipt photo, kept on device. */
+  imageUri: string | null;
+  /** Raw OCR lines and codes as read, never changed. */
+  ocrJson: string | null;
+  /** The first automatic reading, never changed (so corrections can be told apart). */
+  parsedJson: string | null;
+  /** Fields the user corrected. */
+  editedFields: ReceiptField[];
+  note: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ReceiptItem {
+  id: string;
+  receiptId: string;
+  position: number;
+  /** The printed row(s) the item was read from; null for items the user added. */
+  rawText: string | null;
+  name: string;
+  /** Groups the same product across receipts and stores. */
+  productKey: string;
+  quantity: number;
+  unit: 'pcs' | 'kg' | 'g' | 'l' | 'ml' | 'm' | 'pack' | 'box' | null;
+  unitPrice: number | null;
+  total: number;
+  /** True when the user changed this item. */
+  edited: boolean;
+}
+
 export interface BackupFile {
   /** Backups made before the rename to Foltiva carry 'kardly'; both are accepted on import. */
   app: 'foltiva' | 'kardly';

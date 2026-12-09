@@ -9,14 +9,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { OTHER_CATEGORY_ID } from '@/constants/categories';
 import { DEFAULT_CARD_COLOR } from '@/constants/colors';
 import { useT } from '@/hooks/useT';
 import { normalizeBarcodeValue } from '@/services/barcodeService';
 import { haptics } from '@/services/hapticsService';
 import { analyzeCardImage, imageScanSupportsLinear } from '@/services/scanService';
 import { toast } from '@/store/toastStore';
-import { CardLimitError, useWalletStore } from '@/store/walletStore';
+import { CardLimitError, DuplicateCardError, useWalletStore } from '@/store/walletStore';
+import { findCardWithCode } from '@/utils/duplicates';
 import { useTheme } from '@/theme/ThemeProvider';
 
 type Phase = 'idle' | 'detecting' | 'saving' | 'notFound';
@@ -57,16 +57,47 @@ export const PhotoImportScreen = () => {
       return;
     }
 
-    setPhase('saving');
     const { format, value } = analysis.code;
     const checked = normalizeBarcodeValue(format, value);
+    const code = checked.ok ? checked.value : value;
+
+    // Same code already saved: open that card instead of creating a duplicate.
+    const cards = useWalletStore.getState().cards;
+    const existingId = findCardWithCode(cards, code);
+    if (existingId) {
+      haptics.light();
+      setPhase('idle');
+      toast.info(t('duplicate.exists', { name: cards.find((c) => c.id === existingId)?.name ?? '' }));
+      router.dismissTo('/');
+      setTimeout(() => router.push({ pathname: '/card/[id]', params: { id: existingId } }), 350);
+      return;
+    }
+
+    // No readable name: open the form with everything else filled in, so only the name is typed.
+    if (!analysis.name) {
+      haptics.light();
+      setPhase('idle');
+      router.replace({
+        pathname: '/add/form',
+        params: {
+          mode: 'photo',
+          code,
+          format,
+          categoryId: analysis.categoryId,
+          ...(analysis.color ? { color: analysis.color } : {}),
+        },
+      });
+      return;
+    }
+
+    setPhase('saving');
     try {
       const card = await addCard({
-        name: analysis.name ?? t('photo.defaultName'),
-        barcodeValue: checked.ok ? checked.value : value,
+        name: analysis.name,
+        barcodeValue: code,
         barcodeFormat: format,
-        categoryId: OTHER_CATEGORY_ID,
-        color: DEFAULT_CARD_COLOR,
+        categoryId: analysis.categoryId,
+        color: analysis.color ?? DEFAULT_CARD_COLOR,
         design: 'classic',
         icon: null,
         balance: null,
@@ -87,6 +118,8 @@ export const PhotoImportScreen = () => {
       if (e instanceof CardLimitError) {
         toast.error(t('pro.limitReached.title'));
         router.push('/pro');
+      } else if (e instanceof DuplicateCardError) {
+        toast.info(t('duplicate.exists', { name: e.existing.name }));
       } else {
         toast.error(t('error.generic'));
       }

@@ -1,5 +1,5 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { LayoutGrid, Settings2, WalletCards, type LucideIcon } from 'lucide-react-native';
+import { LayoutGrid, ReceiptText, Settings2, WalletCards, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import { AppText } from './AppText';
 
 const ICONS: Record<string, LucideIcon> = {
   index: WalletCards,
+  purchases: ReceiptText,
   categories: LayoutGrid,
   settings: Settings2,
 };
@@ -46,10 +47,9 @@ export const TabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTab
             accessibilityLabel={label}
             style={styles.item}
           >
-            <View style={[styles.pill, focused && { backgroundColor: colors.accentSoft }]}>
-              <Icon size={22} color={tint} strokeWidth={focused ? 2.3 : 1.9} />
-            </View>
-            <AppText variant="micro" color={tint} style={styles.label}>
+            <View style={[styles.indicator, { backgroundColor: focused ? colors.accent : 'transparent' }]} />
+            <Icon size={23} color={tint} strokeWidth={focused ? 2.2 : 1.8} />
+            <AppText variant="micro" color={focused ? colors.text : colors.textTertiary} style={styles.label}>
               {label}
             </AppText>
           </Pressable>
@@ -60,8 +60,9 @@ export const TabBar = ({ state, descriptors, emitter, navigateToTab }: BottomTab
 };
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8 },
-  item: { flex: 1, alignItems: 'center', gap: 3 },
-  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  label: { letterSpacing: 0.2, textTransform: 'none' },
+  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
+  item: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 0, minHeight: 50 },
+  /* A short emerald bar on the top edge marks the active tab. */
+  indicator: { width: 24, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3, marginBottom: 6 },
+  label: { fontSize: 11, letterSpacing: 0.1, textTransform: 'none' },
 });

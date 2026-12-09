@@ -1,5 +1,14 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, Crown, ImagePlus, Keyboard, ScanLine, ShieldCheck, type LucideIcon } from 'lucide-react-native';
+import {
+  ChevronRight,
+  Crown,
+  ImagePlus,
+  Keyboard,
+  ScanLine,
+  ShieldCheck,
+  Ticket,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,7 +26,7 @@ import { useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
 interface Method {
-  id: 'scan' | 'photo' | 'manual';
+  id: 'scan' | 'photo' | 'pass' | 'manual';
   icon: LucideIcon;
   title: TranslationKey;
   body: TranslationKey;
@@ -27,6 +36,7 @@ interface Method {
 const METHODS: Method[] = [
   { id: 'scan', icon: ScanLine, title: 'add.scan.title', body: 'add.scan.body', primary: true },
   { id: 'photo', icon: ImagePlus, title: 'add.photo.title', body: 'add.photo.body' },
+  { id: 'pass', icon: Ticket, title: 'add.pass.title', body: 'add.pass.body' },
   { id: 'manual', icon: Keyboard, title: 'add.manual.title', body: 'add.manual.body' },
 ];
 
@@ -48,6 +58,7 @@ export const AddMethodScreen = () => {
     }
     if (id === 'scan') router.push('/add/scan');
     else if (id === 'photo') router.push('/add/photo');
+    else if (id === 'pass') router.push('/add/pass');
     else router.push({ pathname: '/add/form', params: { mode: id } });
   };
 
