@@ -10,7 +10,7 @@
     "backgroundColor": "#0E0F11",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.fidigital.foltiva",
+      "bundleIdentifier": "com.fidigital.foltiva",
       "infoPlist": {
         "NSCameraUsageDescription": "Foltiva uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on your device; nothing is recorded or uploaded.",
         "NSPhotoLibraryUsageDescription": "Foltiva reads only the photo you choose, to find a card's barcode or use it as card artwork. Photos stay on your device.",
@@ -54,7 +54,7 @@
       "appleTeamId": "487J3W7W6Q"
     },
     "android": {
-      "package": "app.fidigital.foltiva",
+      "package": "com.fidigital.foltiva",
       "adaptiveIcon": {
         "backgroundColor": "#0E0F11",
         "foregroundImage": "./assets/android-icon-foreground.png",
