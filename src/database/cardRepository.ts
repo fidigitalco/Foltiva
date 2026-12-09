@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { FORMAT_BY_ID, isBarcodeFormat } from '@/constants/barcodeFormats';
+import { DEFAULT_CARD_DESIGN, isCardDesign } from '@/entitlements/plans';
 import type { Card } from '@/types';
 import { getDatabase } from './client';
 
@@ -12,6 +13,7 @@ interface CardRow {
   qr_content: string | null;
   category_id: string;
   color: string;
+  design: string | null;
   image_uri: string | null;
   logo_uri: string | null;
   description: string | null;
@@ -32,6 +34,7 @@ const toCard = (row: CardRow): Card => {
     barcodeFormat: format,
     categoryId: row.category_id,
     color: row.color,
+    design: isCardDesign(row.design) ? row.design : DEFAULT_CARD_DESIGN,
     imageUri: row.image_uri,
     logoUri: row.logo_uri,
     description: row.description,
@@ -55,6 +58,7 @@ const params = (card: Card) => {
     isMatrix ? card.barcodeValue : null,
     card.categoryId,
     card.color,
+    card.design,
     card.imageUri,
     card.logoUri,
     card.description,
@@ -68,9 +72,9 @@ const params = (card: Card) => {
 };
 
 const UPSERT_SQL = `INSERT OR REPLACE INTO cards
-  (id, name, barcode_value, barcode_format, qr_content, category_id, color, image_uri, logo_uri,
+  (id, name, barcode_value, barcode_format, qr_content, category_id, color, design, image_uri, logo_uri,
    description, notes, is_favorite, is_demo, created_at, updated_at, last_used_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 export const cardRepository = {
   async getAll(): Promise<Card[]> {
@@ -111,6 +115,11 @@ export const cardRepository = {
   async remove(id: string): Promise<void> {
     const db = await getDatabase();
     await db.runAsync('DELETE FROM cards WHERE id = ?', id);
+  },
+
+  async removeAll(): Promise<void> {
+    const db = await getDatabase();
+    await db.runAsync('DELETE FROM cards');
   },
 
   async removeDemo(): Promise<void> {

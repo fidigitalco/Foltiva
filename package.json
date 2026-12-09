@@ -50,7 +50,8 @@
     "typecheck": "tsc --noEmit",
     "doctor": "npx expo-doctor",
     "verify:barcodes": "node scripts/verify-barcodes.mjs",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test:unit": "node --experimental-strip-types --no-warnings --test tests/*.test.ts"
   },
   "private": true
 }

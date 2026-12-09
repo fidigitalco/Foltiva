@@ -2,13 +2,17 @@ import { Star } from 'lucide-react-native';
 import { memo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
-import type { Card, Category } from '@/types';
+import type { Card, CardDesign, Category } from '@/types';
 import { isLightColor, readableOn, shade, withAlpha } from '@/utils/color';
 import { initials } from '@/utils/text';
 import { AppText } from './AppText';
+import { CardDesignLayer, designSurfaceColor } from './CardDesignLayer';
 import { CategoryIcon } from './CategoryIcon';
 
-type CardLike = Pick<Card, 'name' | 'color' | 'imageUri' | 'logoUri' | 'isFavorite'> & { isDemo?: boolean };
+type CardLike = Pick<Card, 'name' | 'color' | 'imageUri' | 'logoUri' | 'isFavorite'> & {
+  isDemo?: boolean;
+  design?: CardDesign;
+};
 
 interface CardVisualProps {
   card: CardLike;
@@ -23,8 +27,10 @@ interface CardVisualProps {
  * and a monogram fallback — no third-party merchant logos are bundled.
  */
 export const CardVisual = memo(({ card, category, categoryName, size = 'tile', demoLabel }: CardVisualProps) => {
-  const fg = readableOn(card.color);
-  const light = isLightColor(card.color);
+  const design = card.design ?? 'classic';
+  const surface = designSurfaceColor(design, card.color);
+  const fg = readableOn(surface);
+  const light = isLightColor(surface);
   const subtle = withAlpha(fg === '#FFFFFF' ? '#FFFFFF' : '#111214', 0.72);
   const hero = size === 'hero';
   const row = size === 'row';
@@ -44,6 +50,8 @@ export const CardVisual = memo(({ card, category, categoryName, size = 'tile', d
           <Image source={{ uri: card.imageUri! }} style={StyleSheet.absoluteFill} resizeMode="cover" />
           <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.28)' }]} />
         </>
+      ) : design !== 'classic' ? (
+        <CardDesignLayer design={design} color={card.color} />
       ) : (
         <>
           <View style={[styles.sheen, { backgroundColor: shade(card.color, light ? -0.06 : 0.12) }]} />

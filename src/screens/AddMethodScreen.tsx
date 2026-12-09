@@ -1,15 +1,19 @@
 import { useRouter } from 'expo-router';
-import { ChevronRight, ImagePlus, Keyboard, ScanLine, ShieldCheck, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, Crown, ImagePlus, Keyboard, ScanLine, ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
+import { Button } from '@/components/Button';
 import { PressableScale } from '@/components/PressableScale';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { canAddCard, countLimitedCards, FREE_CARD_LIMIT, remainingSlots } from '@/entitlements/plans';
 import { useT } from '@/hooks/useT';
 import type { TranslationKey } from '@/i18n';
 import { haptics } from '@/services/hapticsService';
+import { useEntitlementStore } from '@/store/entitlementStore';
+import { useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
 
 interface Method {
@@ -31,9 +35,17 @@ export const AddMethodScreen = () => {
   const t = useT();
   const insets = useSafeAreaInsets();
   const { colors, radius } = useTheme();
+  const isPro = useEntitlementStore((s) => s.isPro);
+  const used = useWalletStore((s) => countLimitedCards(s.cards));
+  const allowed = canAddCard(used, isPro);
+  const left = remainingSlots(used, isPro);
 
   const go = (id: Method['id']) => {
     haptics.light();
+    if (!allowed) {
+      router.push('/pro');
+      return;
+    }
     if (id === 'scan') router.push('/add/scan');
     else if (id === 'photo') router.push('/add/photo');
     else router.push({ pathname: '/add/form', params: { mode: id } });
@@ -52,7 +64,30 @@ export const AddMethodScreen = () => {
           </AppText>
         </View>
 
-        <View style={styles.list}>
+        {!allowed ? (
+          <View
+            style={[
+              styles.limit,
+              { backgroundColor: colors.surface, borderColor: colors.warning, borderRadius: radius.lg },
+            ]}
+            accessibilityRole="alert"
+          >
+            <View style={styles.limitHead}>
+              <Crown size={18} color={colors.warning} />
+              <AppText variant="bodyStrong">{t('pro.limitReached.title')}</AppText>
+            </View>
+            <AppText variant="caption" color="textSecondary">
+              {t('pro.limitReached.body', { n: used, limit: FREE_CARD_LIMIT })}
+            </AppText>
+            <Button label={t('pro.seePro')} size="md" onPress={() => router.push('/pro')} />
+          </View>
+        ) : left !== null && left <= 5 ? (
+          <AppText variant="caption" color="textSecondary">
+            {t('pro.nearLimit', { left, limit: FREE_CARD_LIMIT })}
+          </AppText>
+        ) : null}
+
+        <View style={[styles.list, !allowed && styles.dimmed]}>
           {METHODS.map((m, i) => {
             const Icon = m.icon;
             return (
@@ -109,5 +144,8 @@ const styles = StyleSheet.create({
   method: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderWidth: StyleSheet.hairlineWidth },
   icon: { width: 50, height: 50, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 2 },
+  limit: { padding: 16, gap: 10, borderWidth: 1 },
+  limitHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  dimmed: { opacity: 0.45 },
   privacy: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
 });

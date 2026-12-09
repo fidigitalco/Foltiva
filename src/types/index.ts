@@ -1,3 +1,7 @@
+import type { CardDesign } from '@/entitlements/plans';
+
+export type { CardDesign } from '@/entitlements/plans';
+
 export type BarcodeFormat =
   | 'qr'
   | 'ean13'
@@ -24,6 +28,8 @@ export interface Card {
   barcodeFormat: BarcodeFormat | null;
   categoryId: string;
   color: string;
+  /** Visual style of the card face. Non-classic designs are Pro to *choose*, but always render once saved. */
+  design: CardDesign;
   imageUri: string | null;
   logoUri: string | null;
   description: string | null;
@@ -74,7 +80,7 @@ export type Language = 'en' | 'az' | 'tr';
 
 export type SortMode = 'recent' | 'alphabetical';
 
-export type AddMethod = 'scan' | 'photo' | 'manual' | 'custom';
+export type AddMethod = 'scan' | 'photo' | 'manual';
 
 export interface BackupFile {
   app: 'kardly';

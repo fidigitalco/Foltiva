@@ -44,23 +44,42 @@ npm run typecheck
 npx expo-doctor
 ```
 
+```bash
+npm run test:unit
+```
+
 ## Features
 
 - **Wallet** — greeting, card count, local search (name, category, description, notes; accent/Azerbaijani/Turkish-insensitive),
   favorites carousel, recently added, sort Recent / A–Z, category filter chips, polished empty state, demo cards on first launch.
-- **Add Card — four methods**
+- **Add Card — three methods** (the old *Custom card* option merged into manual entry, which can create code-less cards)
   - *Scan with camera*: live detection of QR, EAN-13/8, UPC-A/E, Code 128/39/93, ITF-14, Codabar, PDF417, Aztec, Data Matrix,
     with permission states (ask, denied → open Settings), torch, success sheet.
   - *Import from photo*: gallery pick with native crop, real still-image decoding via `expo-camera`'s `scanFromURLAsync`,
     honest fallback to manual entry; optionally keep the photo as card artwork.
   - *Enter manually*: name, code, symbology (auto-suggested for valid EAN/UPC), category, color, description, notes, live preview.
-  - *Custom card*: no barcode required; logo + artwork images, color, category, notes. Add a code later via Edit.
+  - Code-less (custom) cards: turn off "This card has a barcode", add logo + artwork. Add a code later via Edit.
 - **Card details** — hero card, scannable barcode, copy number, favorite, edit, delete with Undo.
 - **Checkout mode** — white fullscreen, max-size code, brightness boosted and restored on exit/background, screen kept awake.
   Image-only cards show their image.
 - **Categories** — 10 built-ins with counts, custom categories (name/icon/color), deleting moves cards to *Other*.
-- **Settings** — System/Light/Dark (Dark default), English/Azərbaycanca/Türkçe, haptics toggle, JSON backup export
-  (share sheet, includes images) and validated import, remove demo cards, Privacy, About, version.
+- **Settings** — Kardly Pro status, System/Light/Dark (Dark default), English/Azərbaycanca/Türkçe dropdown, haptics toggle,
+  JSON backup export (unencrypted-file warning, share sheet, temp copy deleted) and validated import, remove demo cards,
+  **Erase all data**, Privacy, About, version.
+- **Card designs** — Classic (free) plus Gradient, Aurora and Carbon (Pro), drawn as vectors with no bundled images.
+
+## Privacy & monetization
+
+Kardly is local-first: no account, no backend, no analytics/ads/tracking SDKs, no network requests from app code
+(audited; 0 external requests across the e2e flow). Read before shipping:
+
+- [`docs/PRIVACY_POLICY.md`](docs/PRIVACY_POLICY.md): store-ready policy draft (fill in the placeholders, host it).
+- [`docs/APP_STORE_PRIVACY.md`](docs/APP_STORE_PRIVACY.md): network audit, data inventory, App Store label, Play Data
+  safety, permissions, export/deletion behavior, release checklist. **Android note:** `expo-camera` bundles Google ML
+  Kit, which may send usage/performance metrics to Google, so don't claim "no data collected" on Play without checking.
+- [`docs/DATA_SECURITY.md`](docs/DATA_SECURITY.md): storage protections, SQLCipher evaluation, local storage vs. OS backups.
+- [`docs/MONETIZATION.md`](docs/MONETIZATION.md): Free (20 cards) vs Lifetime Pro, the never-lock-out policy,
+  the `EntitlementProvider` abstraction and the RevenueCat vs StoreKit/Play Billing trade-offs. No payments are implemented.
 
 ## Barcodes are real
 
@@ -98,7 +117,8 @@ src/
   components/  Reusable UI (CardVisual, BarcodeView, TabBar, inputs, lists, toast…)
   database/    SQLite client, migrations (user_version), repositories
   services/    Barcode encoding/validation, scanning, images, backup, haptics
-  store/       Zustand stores (wallet, settings, toast)
+  store/       Zustand stores (wallet, settings, entitlement, toast)
+  entitlements/ Plan rules (pure), provider contract, offline local provider
   hooks/       Theme/i18n/category hooks, brightness boost, keep-awake
   i18n/        en / az / tr dictionaries
   theme/       Tokens and provider

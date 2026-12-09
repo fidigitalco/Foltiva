@@ -2,13 +2,24 @@ import { create } from 'zustand';
 
 import { OTHER_CATEGORY_ID } from '@/constants/categories';
 import { buildDemoCards } from '@/constants/demoCards';
+import { compactDatabase } from '@/database/client';
 import { cardRepository } from '@/database/cardRepository';
 import { categoryRepository } from '@/database/categoryRepository';
 import { settingsRepository } from '@/database/settingsRepository';
-import { deleteImage, persistImage } from '@/services/imageService';
+import { canAddCard, countLimitedCards } from '@/entitlements/plans';
+import { clearTemporaryBackups } from '@/services/backupService';
+import { deleteAllImages, deleteImage, persistImage } from '@/services/imageService';
 import type { Card, CardDraft, Category } from '@/types';
 import { createId } from '@/utils/id';
+import { useEntitlementStore } from './entitlementStore';
 import { useSettingsStore } from './settingsStore';
+
+/** Thrown when a free user tries to create a card beyond the free limit. */
+export class CardLimitError extends Error {
+  constructor() {
+    super('card-limit');
+  }
+}
 
 type Status = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -27,6 +38,8 @@ interface WalletState {
   markUsed: (id: string) => void;
   removeDemoCards: () => Promise<void>;
   importBackup: (cards: Card[], categories: Category[]) => Promise<number>;
+  /** Permanently deletes every card, photo, custom category and preference on this device. */
+  eraseAllData: () => Promise<void>;
 
   saveCategory: (input: Pick<Category, 'name' | 'icon' | 'color'> & { id?: string }) => Promise<Category>;
   deleteCategory: (id: string) => Promise<void>;
@@ -53,8 +66,10 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     if (get().status === 'loading' || get().status === 'ready') return;
     set({ status: 'loading', error: null });
     try {
+      clearTemporaryBackups();
       const settings = await settingsRepository.getAll();
       useSettingsStore.getState().hydrate(settings);
+      await useEntitlementStore.getState().init();
       if (settings.demoSeeded !== 'true') {
         await cardRepository.upsertMany(buildDemoCards(Date.now()));
         await settingsRepository.set('demoSeeded', 'true');
@@ -67,6 +82,8 @@ export const useWalletStore = create<WalletState>((set, get) => ({
   },
 
   addCard: async (input) => {
+    // Gate only *new* cards; existing cards are never limited (see entitlements/plans.ts).
+    if (!canAddCard(countLimitedCards(get().cards), useEntitlementStore.getState().isPro)) throw new CardLimitError();
     const draft = sanitize(input);
     const now = Date.now();
     const card: Card = {
@@ -156,6 +173,21 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     const all = await cardRepository.getAll();
     set({ cards: all, categories: allCategories });
     return fixed.length;
+  },
+
+  eraseAllData: async () => {
+    await cardRepository.removeAll();
+    await categoryRepository.removeCustom();
+    await settingsRepository.clear();
+    // Keep the wallet empty afterwards instead of re-adding demo cards.
+    await settingsRepository.set('demoSeeded', 'true');
+    await useEntitlementStore.getState().reset();
+    deleteAllImages();
+    clearTemporaryBackups();
+    await compactDatabase().catch(() => undefined);
+    useSettingsStore.getState().hydrate({ demoSeeded: 'true' });
+    const categories = await categoryRepository.getAll();
+    set({ cards: [], categories });
   },
 
   saveCategory: async (input) => {

@@ -12,9 +12,11 @@ import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { canAddCard, countLimitedCards } from '@/entitlements/plans';
 import { useCategories } from '@/hooks/useCategories';
 import { useT } from '@/hooks/useT';
 import { plural } from '@/i18n';
+import { useEntitlementStore } from '@/store/entitlementStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -46,7 +48,11 @@ export const CategoryCardsScreen = () => {
   const columns = width >= 700 ? 3 : 2;
   const tile = (Math.min(width, 1000) - 40 - 12 * (columns - 1)) / columns;
 
-  const add = () => router.push({ pathname: '/add/form', params: { mode: 'manual', categoryId: id } });
+  const add = () => {
+    const { cards } = useWalletStore.getState();
+    if (!canAddCard(countLimitedCards(cards), useEntitlementStore.getState().isPro)) router.push('/pro');
+    else router.push({ pathname: '/add/form', params: { mode: 'manual', categoryId: id } });
+  };
 
   return (
     <View style={[styles.flex, { paddingTop: insets.top }]}>

@@ -41,6 +41,16 @@ export const deleteImage = (uri: string | null | undefined): void => {
   }
 };
 
+/** Deletes every image Kardly stored (used by "Erase all data"). */
+export const deleteAllImages = (): void => {
+  try {
+    const dir = imagesDir();
+    if (dir.exists) dir.delete();
+  } catch {
+    // Not available on every platform (e.g. web); nothing to clean up there.
+  }
+};
+
 export const readImageBase64 = async (uri: string | null): Promise<string | null> => {
   if (!uri) return null;
   try {

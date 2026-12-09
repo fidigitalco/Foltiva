@@ -55,6 +55,10 @@ const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
       );
     }
   },
+  // v2 — card designs (Pro). Existing cards keep the classic look.
+  async (db) => {
+    await db.execAsync("ALTER TABLE cards ADD COLUMN design TEXT NOT NULL DEFAULT 'classic';");
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

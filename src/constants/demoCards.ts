@@ -8,7 +8,14 @@ import { withGs1CheckDigit } from '@/utils/checksum';
  * can never collide with a real retail product. Users can remove them in Settings.
  */
 export const buildDemoCards = (now: number): Card[] => {
-  const base = { imageUri: null, logoUri: null, notes: null, isDemo: true, lastUsedAt: null } as const;
+  const base = {
+    imageUri: null,
+    logoUri: null,
+    notes: null,
+    isDemo: true,
+    lastUsedAt: null,
+    design: 'classic',
+  } as const;
   const minutes = (n: number) => now - n * 60_000;
   return [
     {

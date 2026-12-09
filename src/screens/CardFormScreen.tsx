@@ -22,6 +22,7 @@ import { Button } from '@/components/Button';
 import { CardVisual } from '@/components/CardVisual';
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { ColorPicker } from '@/components/ColorPicker';
+import { DesignPicker } from '@/components/DesignPicker';
 import { FormatPicker } from '@/components/FormatPicker';
 import { PressableScale } from '@/components/PressableScale';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -36,10 +37,10 @@ import type { TranslationKey } from '@/i18n';
 import { normalizeBarcodeValue, parseFormat } from '@/services/barcodeService';
 import { haptics } from '@/services/hapticsService';
 import { toast } from '@/store/toastStore';
-import { useWalletStore } from '@/store/walletStore';
+import { CardLimitError, useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { confirm } from '@/utils/confirm';
-import type { BarcodeFormat, CardDraft } from '@/types';
+import type { BarcodeFormat, CardDesign, CardDraft } from '@/types';
 import { hasValidGs1CheckDigit } from '@/utils/checksum';
 import { isHexColor } from '@/utils/color';
 
@@ -90,6 +91,7 @@ export const CardFormScreen = () => {
       categoryId:
         editing?.categoryId ?? (params.categoryId && byId[params.categoryId] ? params.categoryId : OTHER_CATEGORY_ID),
       color: editing?.color ?? DEFAULT_CARD_COLOR,
+      design: editing?.design ?? ('classic' as CardDesign),
       description: editing?.description ?? '',
       notes: editing?.notes ?? '',
       imageUri: editing?.imageUri ?? params.imageUri ?? null,
@@ -106,6 +108,7 @@ export const CardFormScreen = () => {
   const [formatTouched, setFormatTouched] = useState(!!editing || !!initialFormat);
   const [categoryId, setCategoryId] = useState(initial.categoryId);
   const [color, setColor] = useState(isHexColor(initial.color) ? initial.color : DEFAULT_CARD_COLOR);
+  const [design, setDesign] = useState<CardDesign>(initial.design);
   const [description, setDescription] = useState(initial.description);
   const [notes, setNotes] = useState(initial.notes);
   const [imageUri, setImageUri] = useState<string | null>(initial.imageUri);
@@ -154,6 +157,7 @@ export const CardFormScreen = () => {
     format !== initial.format ||
     categoryId !== initial.categoryId ||
     color !== initial.color ||
+    design !== initial.design ||
     description !== initial.description ||
     notes !== initial.notes ||
     imageUri !== initial.imageUri ||
@@ -215,6 +219,7 @@ export const CardFormScreen = () => {
       barcodeFormat: hasCode && validation?.ok ? format : null,
       categoryId,
       color,
+      design,
       imageUri,
       logoUri,
       description,
@@ -237,10 +242,15 @@ export const CardFormScreen = () => {
         router.dismissTo('/');
         setTimeout(() => router.push({ pathname: '/card/[id]', params: { id: card.id } }), 350);
       }
-    } catch {
+    } catch (e) {
       haptics.error();
-      toast.error(t('error.generic'));
       setSaving(false);
+      if (e instanceof CardLimitError) {
+        toast.error(t('pro.limitReached.title'));
+        router.push('/pro');
+      } else {
+        toast.error(t('error.generic'));
+      }
     }
   };
 
@@ -278,7 +288,7 @@ export const CardFormScreen = () => {
           {/* Live preview */}
           <View style={styles.preview}>
             <CardVisual
-              card={{ name: name.trim() || t('form.name'), color, imageUri, logoUri, isFavorite: false }}
+              card={{ name: name.trim() || t('form.name'), color, design, imageUri, logoUri, isFavorite: false }}
               category={category}
               categoryName={label(category)}
               size="hero"
@@ -380,6 +390,16 @@ export const CardFormScreen = () => {
 
           <Section title={t('form.color')}>
             <ColorPicker colors={CARD_COLORS} value={color} onChange={setColor} />
+          </Section>
+
+          <Section title={t('form.design')}>
+            <DesignPicker
+              value={design}
+              color={color}
+              savedDesign={editing?.design}
+              onChange={setDesign}
+              onLocked={() => router.push('/pro')}
+            />
           </Section>
 
           <Section title={t('form.image')} optional={t('common.optional')}>

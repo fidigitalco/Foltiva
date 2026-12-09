@@ -3,12 +3,18 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import { isBarcodeFormat } from '@/constants/barcodeFormats';
+import { DEFAULT_CARD_DESIGN, isCardDesign } from '@/entitlements/plans';
 import type { BackupFile, Card, Category } from '@/types';
 import { isHexColor } from '@/utils/color';
 import { readImageBase64, writeImageBase64 } from './imageService';
 
+/** Backups larger than this are rejected before parsing, to keep memory use bounded. */
+export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
+
+const BACKUP_PREFIX = 'kardly-backup-';
+
 export class BackupError extends Error {
-  constructor(public readonly code: 'invalid' | 'sharing' | 'io') {
+  constructor(public readonly code: 'invalid' | 'sharing' | 'io' | 'tooLarge') {
     super(code);
   }
 }
@@ -27,12 +33,29 @@ export const buildBackup = async (cards: Card[], categories: Category[]): Promis
   ),
 });
 
-/** Writes the backup to a local file and opens the system share sheet. Nothing is uploaded by Kardly. */
+/**
+ * Removes temporary backup files from the app cache. The exported JSON is not encrypted,
+ * so Kardly keeps its own copy only for as long as the share sheet needs it.
+ */
+export const clearTemporaryBackups = (): void => {
+  try {
+    for (const entry of Paths.cache.list()) {
+      if (entry instanceof File && entry.name.startsWith(BACKUP_PREFIX)) entry.delete();
+    }
+  } catch {
+    // Best effort; not supported on every platform.
+  }
+};
+
+/**
+ * Writes the backup to a temporary file, opens the system share sheet, then deletes the temporary
+ * copy. Nothing is uploaded by Kardly: the user decides where the file goes (Files, AirDrop, e-mail…).
+ */
 export const exportBackup = async (cards: Card[], categories: Category[]): Promise<void> => {
   if (!(await Sharing.isAvailableAsync())) throw new BackupError('sharing');
   const backup = await buildBackup(cards, categories);
   const stamp = new Date().toISOString().slice(0, 10);
-  const file = new File(Paths.cache, `kardly-backup-${stamp}.json`);
+  const file = new File(Paths.cache, `${BACKUP_PREFIX}${stamp}.json`);
   try {
     if (file.exists) file.delete();
     file.create();
@@ -40,11 +63,19 @@ export const exportBackup = async (cards: Card[], categories: Category[]): Promi
   } catch {
     throw new BackupError('io');
   }
-  await Sharing.shareAsync(file.uri, {
-    mimeType: 'application/json',
-    UTI: 'public.json',
-    dialogTitle: 'Kardly backup',
-  });
+  try {
+    await Sharing.shareAsync(file.uri, {
+      mimeType: 'application/json',
+      UTI: 'public.json',
+      dialogTitle: 'Kardly backup',
+    });
+  } finally {
+    try {
+      if (file.exists) file.delete();
+    } catch {
+      // Swept again on next launch by clearTemporaryBackups().
+    }
+  }
 };
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
@@ -100,6 +131,7 @@ export const parseBackup = (text: string): ParsedBackup => {
       barcodeValue: format ? value : null,
       categoryId: str(c.categoryId) ?? 'cat_other',
       color: isHexColor(c.color) ? c.color : '#10B981',
+      design: isCardDesign(c.design) ? c.design : DEFAULT_CARD_DESIGN,
       imageUri: null,
       logoUri: null,
       description: str(c.description),
@@ -121,13 +153,29 @@ export const pickBackupFile = async (): Promise<ParsedBackup | null> => {
     copyToCacheDirectory: true,
     multiple: false,
   });
-  if (result.canceled || !result.assets[0]) return null;
+  const asset = result.canceled ? undefined : result.assets[0];
+  if (!asset) return null;
+  if (typeof asset.size === 'number' && asset.size > MAX_BACKUP_BYTES) throw new BackupError('tooLarge');
   let text: string;
-  try {
-    text = await new File(result.assets[0].uri).text();
-  } catch {
-    throw new BackupError('io');
+  if (asset.file) {
+    // Web: the picker hands us the browser File directly (expo-file-system is native-only).
+    text = await asset.file.text();
+  } else {
+    const picked = new File(asset.uri);
+    try {
+      text = await picked.text();
+    } catch {
+      throw new BackupError('io');
+    } finally {
+      // The picker copied the file into our cache; don't keep a plaintext duplicate around.
+      try {
+        if (picked.exists && picked.uri.startsWith(Paths.cache.uri)) picked.delete();
+      } catch {
+        // ignore
+      }
+    }
   }
+  if (text.length > MAX_BACKUP_BYTES) throw new BackupError('tooLarge');
   return parseBackup(text);
 };
 

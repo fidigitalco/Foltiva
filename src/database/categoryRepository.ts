@@ -48,6 +48,11 @@ export const categoryRepository = {
     );
   },
 
+  async removeCustom(): Promise<void> {
+    const db = await getDatabase();
+    await db.runAsync('DELETE FROM categories WHERE is_custom = 1');
+  },
+
   async remove(id: string): Promise<void> {
     const db = await getDatabase();
     await db.runAsync('DELETE FROM categories WHERE id = ? AND is_custom = 1', id);

@@ -1,6 +1,17 @@
 import Constants from 'expo-constants';
 import { useRouter } from 'expo-router';
-import { Download, FolderCog, Info, Shield, Sparkles, Upload, Vibrate, WalletCards } from 'lucide-react-native';
+import {
+  Crown,
+  Download,
+  FolderCog,
+  Info,
+  Shield,
+  Sparkles,
+  Trash2,
+  Upload,
+  Vibrate,
+  WalletCards,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,10 +20,12 @@ import { AppText } from '@/components/AppText';
 import { Dropdown } from '@/components/Dropdown';
 import { ListGroup, ListRow } from '@/components/ListGroup';
 import { SegmentedControl } from '@/components/SegmentedControl';
+import { countLimitedCards, FREE_CARD_LIMIT } from '@/entitlements/plans';
 import { useT } from '@/hooks/useT';
 import { LANGUAGES } from '@/i18n';
 import { BackupError, exportBackup, materializeImages, pickBackupFile } from '@/services/backupService';
 import { haptics } from '@/services/hapticsService';
+import { useEntitlementStore } from '@/store/entitlementStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { toast } from '@/store/toastStore';
 import { useWalletStore } from '@/store/walletStore';
@@ -35,12 +48,22 @@ export const SettingsScreen = () => {
   const categories = useWalletStore((s) => s.categories);
   const importBackup = useWalletStore((s) => s.importBackup);
   const removeDemoCards = useWalletStore((s) => s.removeDemoCards);
-  const [busy, setBusy] = useState<'export' | 'import' | null>(null);
+  const eraseAllData = useWalletStore((s) => s.eraseAllData);
+  const isPro = useEntitlementStore((s) => s.isPro);
+  const [busy, setBusy] = useState<'export' | 'import' | 'erase' | null>(null);
+  const used = countLimitedCards(cards);
 
   const demoCount = cards.filter((c) => c.isDemo).length;
   const version = Constants.expoConfig?.version ?? '1.0.0';
 
   const onExport = async () => {
+    const ok = await confirm({
+      title: t('backup.export.title'),
+      message: t('backup.export.body'),
+      confirmLabel: t('backup.export.confirm'),
+      cancelLabel: t('common.cancel'),
+    });
+    if (!ok) return;
     setBusy('export');
     try {
       await exportBackup(cards, categories);
@@ -72,7 +95,9 @@ export const SettingsScreen = () => {
       toast.success(t('backup.imported', { n: count }));
     } catch (e) {
       haptics.error();
-      toast.error(e instanceof BackupError ? t('backup.invalid') : t('error.generic'));
+      toast.error(
+        e instanceof BackupError ? t(e.code === 'tooLarge' ? 'backup.tooLarge' : 'backup.invalid') : t('error.generic'),
+      );
     } finally {
       setBusy(null);
     }
@@ -96,12 +121,43 @@ export const SettingsScreen = () => {
     }
   };
 
+  const onErase = async () => {
+    const ok = await confirm({
+      title: t('settings.erase.confirmTitle'),
+      message: t('settings.erase.confirm'),
+      confirmLabel: t('settings.erase.button'),
+      cancelLabel: t('common.cancel'),
+      destructive: true,
+    });
+    if (!ok) return;
+    setBusy('erase');
+    try {
+      await eraseAllData();
+      haptics.success();
+      toast.success(t('settings.erase.done'));
+    } catch {
+      haptics.error();
+      toast.error(t('error.generic'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   return (
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: colors.background }}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: 8 }]}>
         <AppText variant="display" accessibilityRole="header">
           {t('settings.title')}
         </AppText>
+
+        <ListGroup>
+          <ListRow
+            icon={Crown}
+            title={t('settings.pro')}
+            subtitle={isPro ? t('settings.pro.active') : t('settings.pro.free', { used, limit: FREE_CARD_LIMIT })}
+            onPress={() => router.push('/pro')}
+          />
+        </ListGroup>
 
         <View style={styles.block}>
           <AppText variant="micro" color="textTertiary" style={styles.label}>
@@ -182,6 +238,14 @@ export const SettingsScreen = () => {
               onPress={onRemoveDemo}
             />
           ) : null}
+          <ListRow
+            icon={Trash2}
+            title={t('settings.erase')}
+            subtitle={t('settings.eraseBody')}
+            destructive
+            onPress={busy ? undefined : onErase}
+            trailing={busy === 'erase' ? <ActivityIndicator color={colors.danger} /> : undefined}
+          />
         </ListGroup>
 
         <ListGroup title={t('settings.about')}>

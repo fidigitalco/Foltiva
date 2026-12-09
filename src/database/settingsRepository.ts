@@ -1,6 +1,6 @@
 import { getDatabase } from './client';
 
-export type SettingKey = 'theme' | 'language' | 'haptics' | 'demoSeeded' | 'sort' | 'presentRotated';
+export type SettingKey = 'theme' | 'language' | 'haptics' | 'demoSeeded' | 'sort' | 'presentRotated' | 'devPro';
 
 export const settingsRepository = {
   async getAll(): Promise<Partial<Record<SettingKey, string>>> {
@@ -12,5 +12,15 @@ export const settingsRepository = {
   async set(key: SettingKey, value: string): Promise<void> {
     const db = await getDatabase();
     await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', key, value);
+  },
+
+  async remove(key: SettingKey): Promise<void> {
+    const db = await getDatabase();
+    await db.runAsync('DELETE FROM settings WHERE key = ?', key);
+  },
+
+  async clear(): Promise<void> {
+    const db = await getDatabase();
+    await db.runAsync('DELETE FROM settings');
   },
 };
