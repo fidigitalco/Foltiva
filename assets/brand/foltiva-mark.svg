@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <defs>
-    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-      <rect width="1024" height="1024" fill="#fff"/>
-      <rect x="380" y="232" width="420" height="160" rx="54" fill="#000" stroke="#000" stroke-width="48"/>
-      <rect x="380" y="480" width="310" height="150" rx="54" fill="#000" stroke="#000" stroke-width="48"/>
-    </mask>
-  </defs>
-  <g transform="translate(512 512) scale(1.0) translate(-512 -512) translate(-38 0)">
-    <g mask="url(#gap)"><rect x="300" y="232" width="160" height="560" rx="54" fill="#F4F5F6"/></g>
-    <rect x="380" y="480" width="310" height="150" rx="54" fill="#10B981"/>
-    <rect x="380" y="232" width="420" height="160" rx="54" fill="#34D399"/>
-    <rect x="600" y="298" width="150" height="26" rx="13" fill="#0E0F11" opacity="0.16"/>
+  <g transform="translate(512 512) scale(1.0) translate(-512 -512)">
+    <rect x="255" y="215" width="450" height="290" rx="46" fill="#0E0F11" transform="rotate(-9 480.0 360.0)"/>
+    <rect x="320" y="250" width="470" height="290" rx="46" fill="#34D399" transform="rotate(7 555 395)"/>
+    <rect x="390" y="300" width="100" height="76" rx="16" fill="#F6D77A" transform="rotate(7 555 395)"/>
+    <rect x="390" y="334" width="100" height="8" rx="4" fill="#B8892B" opacity="0.55" transform="rotate(7 555 395)"/>
+    <rect x="436" y="300" width="8" height="76" rx="4" fill="#B8892B" opacity="0.55" transform="rotate(7 555 395)"/>
+    <rect x="190" y="430" width="644" height="385" rx="92" fill="#10B981"/>
+    <rect x="232" y="472" width="560" height="8" rx="4" fill="#FFFFFF" opacity="0.32"/>
+    <rect x="600" y="540" width="280" height="172" rx="78" fill="#0B8A60"/>
+    <circle cx="790" cy="626" r="30" fill="#F4F5F6"/>
   </g>
 </svg>
