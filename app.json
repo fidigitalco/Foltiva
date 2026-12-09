@@ -8,11 +8,6 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0E0F11",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0E0F11"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "app.foltiva.wallet",
@@ -106,10 +101,30 @@
           "cameraPermission": "Foltiva uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on your device; nothing is recorded or uploaded.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0E0F11"
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "owner": "fidigital",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "a514e5b9-e076-4494-90f8-bcc6981fcbb5"
+      }
     }
   }
 }
