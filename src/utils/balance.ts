@@ -1,3 +1,5 @@
+import { withCurrency } from './currency.ts';
+
 /**
  * Parses a balance typed by the user. Accepts spaces as thousand separators and either
  * "," or "." as the decimal mark ("1 250,50", "1250.5"). Returns null for anything else.
@@ -36,5 +38,5 @@ export const formatMoney = (n: number, currency: string, locale: string): string
   } catch {
     body = Math.abs(n).toFixed(2);
   }
-  return `${n < 0 ? '−' : ''}${currency}${body}`;
+  return withCurrency(body, n < 0, currency);
 };

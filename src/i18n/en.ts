@@ -484,6 +484,9 @@ export const en = {
   'receipt.scannedAt': 'Scanned {date}',
   'receipt.addedAt': 'Added {date}',
   'purchases.showLess': 'Show less',
+  'settings.currency': 'Currency',
+  'settings.currency.auto': 'Automatic (by region)',
+  'receipt.currency': 'Currency',
   loading: 'Loading…',
 } as const;
 

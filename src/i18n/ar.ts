@@ -478,4 +478,7 @@ export const ar: Dictionary = {
   'receipt.scannedAt': 'تم المسح: {date}',
   'receipt.addedAt': 'أُضيف: {date}',
   'purchases.showLess': 'عرض أقل',
+  'settings.currency': 'العملة',
+  'settings.currency.auto': 'تلقائي (حسب المنطقة)',
+  'receipt.currency': 'العملة',
 };

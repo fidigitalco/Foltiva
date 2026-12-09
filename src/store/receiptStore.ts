@@ -54,7 +54,7 @@ interface ReceiptState {
   addScanned: (input: ScannedReceiptInput) => Promise<Receipt>;
   addManual: (input: ManualSpendInput) => Promise<Receipt>;
   /** Corrects receipt fields; corrected fields are remembered. */
-  updateReceipt: (id: string, patch: Partial<Pick<Receipt, ReceiptField | 'note'>>) => Promise<void>;
+  updateReceipt: (id: string, patch: Partial<Pick<Receipt, ReceiptField | 'note' | 'currency'>>) => Promise<void>;
   updateItem: (receiptId: string, itemId: string, patch: ItemPatch) => Promise<void>;
   addItem: (receiptId: string, item: Pick<ReceiptItem, 'name' | 'total'> & Partial<ReceiptItem>) => Promise<void>;
   removeItem: (receiptId: string, itemId: string) => Promise<void>;
@@ -191,7 +191,7 @@ export const useReceiptStore = create<ReceiptState>((set, get) => {
       const { receipt, items } = current(id);
       const edited = new Set(receipt.editedFields);
       for (const key of Object.keys(patch) as (keyof typeof patch)[]) {
-        if (key !== 'note' && patch[key] !== receipt[key]) edited.add(key);
+        if (key !== 'note' && key !== 'currency' && patch[key] !== receipt[key]) edited.add(key);
       }
       await persist({ ...receipt, ...patch, editedFields: [...edited], updatedAt: Date.now() }, items);
     },

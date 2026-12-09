@@ -12,11 +12,12 @@ import { TextField } from '@/components/TextField';
 import { OTHER_CATEGORY_ID } from '@/constants/categories';
 import { useT } from '@/hooks/useT';
 import { haptics } from '@/services/hapticsService';
-import { DEFAULT_CURRENCY } from '@/services/receiptService';
 import { useReceiptStore } from '@/store/receiptStore';
+import { appCurrency, useSettingsStore } from '@/store/settingsStore';
 import { toast } from '@/store/toastStore';
 import { useWalletStore } from '@/store/walletStore';
 import { parseAmount } from '@/utils/balance';
+import { symbolOf } from '@/utils/currency';
 import { parseDateTimeInput, toDateTimeInput } from '@/utils/dates';
 
 /** Record a spend by hand (no receipt). Optional `cardId` prefills store and category. */
@@ -24,6 +25,7 @@ export const ManualSpendScreen = () => {
   const params = useLocalSearchParams<{ cardId?: string }>();
   const router = useRouter();
   const t = useT();
+  const currency = useSettingsStore(appCurrency);
   const insets = useSafeAreaInsets();
   const cards = useWalletStore((s) => s.cards);
   const userCards = useMemo(() => cards.filter((c) => !c.isDemo), [cards]);
@@ -63,7 +65,7 @@ export const ManualSpendScreen = () => {
         cardId,
         categoryId,
         purchasedAt: at,
-        currency: DEFAULT_CURRENCY,
+        currency,
         note,
       });
       haptics.success();
@@ -83,7 +85,7 @@ export const ManualSpendScreen = () => {
         keyboardShouldPersistTaps="handled"
       >
         <TextField
-          label={`${t('spend.amount')} (${DEFAULT_CURRENCY})`}
+          label={`${t('spend.amount')} (${symbolOf(currency)})`}
           value={amount}
           onChangeText={setAmount}
           keyboardType="decimal-pad"

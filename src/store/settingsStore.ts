@@ -1,3 +1,4 @@
+import { getLocales } from 'expo-localization';
 import { create } from 'zustand';
 
 import { settingsRepository } from '@/database/settingsRepository';
@@ -12,6 +13,8 @@ interface SettingsState {
   sort: SortMode;
   /** Show linear barcodes rotated 90° in checkout mode (wider bars). */
   presentRotated: boolean;
+  /** Currency code chosen by the user, or null to follow the device's region. */
+  currency: string | null;
   hydrated: boolean;
   hydrate: (values: Partial<Record<string, string>>) => void;
   setTheme: (theme: ThemePreference) => void;
@@ -19,7 +22,20 @@ interface SettingsState {
   setHaptics: (enabled: boolean) => void;
   setSort: (sort: SortMode) => void;
   setPresentRotated: (rotated: boolean) => void;
+  setCurrency: (currency: string | null) => void;
 }
+
+/** The device region's currency (AZN in Azerbaijan, TRY in Türkiye…), AZN when unknown. */
+export const deviceCurrency = (): string => {
+  try {
+    return getLocales()[0]?.currencyCode ?? 'AZN';
+  } catch {
+    return 'AZN';
+  }
+};
+
+/** The currency used for new spends and for the monthly totals. */
+export const appCurrency = (state: { currency: string | null }): string => state.currency ?? deviceCurrency();
 
 const persist = (key: Parameters<typeof settingsRepository.set>[0], value: string) => {
   settingsRepository.set(key, value).catch(() => undefined);
@@ -31,6 +47,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   haptics: true,
   sort: 'recent',
   presentRotated: false,
+  currency: null,
   hydrated: false,
 
   hydrate: (values) => {
@@ -41,7 +58,8 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     const sort = values.sort === 'alphabetical' ? 'alphabetical' : 'recent';
     setHapticsEnabled(haptics);
     const presentRotated = values.presentRotated === 'true';
-    set({ theme, language, haptics, sort, presentRotated, hydrated: true });
+    const currency = values.currency && values.currency !== 'auto' ? values.currency : null;
+    set({ theme, language, haptics, sort, presentRotated, currency, hydrated: true });
   },
 
   setTheme: (theme) => {
@@ -64,5 +82,9 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   setPresentRotated: (presentRotated) => {
     set({ presentRotated });
     persist('presentRotated', String(presentRotated));
+  },
+  setCurrency: (currency) => {
+    set({ currency });
+    persist('currency', currency ?? 'auto');
   },
 }));

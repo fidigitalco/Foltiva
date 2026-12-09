@@ -484,4 +484,7 @@ export const ru: Dictionary = {
   'receipt.scannedAt': 'Отсканирован: {date}',
   'receipt.addedAt': 'Добавлен: {date}',
   'purchases.showLess': 'Свернуть',
+  'settings.currency': 'Валюта',
+  'settings.currency.auto': 'Автоматически (по региону)',
+  'receipt.currency': 'Валюта',
 };

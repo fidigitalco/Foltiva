@@ -28,10 +28,12 @@ import type { ReceiptField, ReceiptItem } from '@/types';
 import { amountToInput, formatMoney, parseAmount } from '@/utils/balance';
 import { confirm } from '@/utils/confirm';
 import { formatDateTime, parseDateTimeInput, toDateTimeInput } from '@/utils/dates';
+import { CURRENCIES, currencyOf, symbolOf } from '@/utils/currency';
 import { ITEM_UNITS } from '@/utils/receipt';
 
 type Editing =
-  | { kind: 'merchant' | 'total' | 'date'; value: string }
+  | { kind: 'merchant' | 'date'; value: string }
+  | { kind: 'total'; value: string; currency: string }
   | { kind: 'category'; value: string }
   | { kind: 'card'; value: string | null }
   | {
@@ -147,7 +149,7 @@ export const ReceiptScreen = () => {
       if (editing.kind === 'total') {
         const total = parseAmount(editing.value);
         if (total === null) return;
-        await store().updateReceipt(receipt.id, { total });
+        await store().updateReceipt(receipt.id, { total, currency: editing.currency });
       }
       if (editing.kind === 'date') {
         const at = parseDateTimeInput(editing.value);
@@ -293,7 +295,13 @@ export const ReceiptScreen = () => {
             title={t('receipt.total')}
             value={receipt.total !== null ? money(receipt.total) : '—'}
             flagged={unverified('total')}
-            onPress={() => setEditing({ kind: 'total', value: amountToInput(receipt.total) })}
+            onPress={() =>
+              setEditing({
+                kind: 'total',
+                value: amountToInput(receipt.total),
+                currency: currencyOf(receipt.currency).code,
+              })
+            }
           />
         </View>
         <AppText variant="caption" color="textTertiary" style={styles.addedAt}>
@@ -473,14 +481,31 @@ export const ReceiptScreen = () => {
           />
         ) : null}
         {editing?.kind === 'total' ? (
-          <TextField
-            label={`${t('receipt.total')} (${receipt.currency})`}
-            value={editing.value}
-            onChangeText={(value) => setEditing({ ...editing, value })}
-            keyboardType="decimal-pad"
-            autoFocus
-            error={editing.value.trim() && parseAmount(editing.value) === null ? t('form.balanceInvalid') : null}
-          />
+          <>
+            <TextField
+              label={`${t('receipt.total')} (${symbolOf(editing.currency)})`}
+              value={editing.value}
+              onChangeText={(value) => setEditing({ ...editing, value })}
+              keyboardType="decimal-pad"
+              autoFocus
+              error={editing.value.trim() && parseAmount(editing.value) === null ? t('form.balanceInvalid') : null}
+            />
+            <View style={styles.unitBlock}>
+              <AppText variant="caption" color="textSecondary">
+                {t('receipt.currency')}
+              </AppText>
+              <View style={styles.chips}>
+                {CURRENCIES.slice(0, 12).map((c) => (
+                  <Chip
+                    key={c.code}
+                    label={`${c.symbol} ${c.code}`}
+                    selected={editing.currency === c.code}
+                    onPress={() => setEditing({ ...editing, currency: c.code })}
+                  />
+                ))}
+              </View>
+            </View>
+          </>
         ) : null}
         {editing?.kind === 'date' ? (
           <TextField

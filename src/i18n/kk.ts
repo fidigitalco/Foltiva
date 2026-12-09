@@ -487,4 +487,7 @@ export const kk: Dictionary = {
   'receipt.scannedAt': 'Сканерленді: {date}',
   'receipt.addedAt': 'Қосылды: {date}',
   'purchases.showLess': 'Азырақ көрсету',
+  'settings.currency': 'Валюта',
+  'settings.currency.auto': 'Автоматты (аймақ бойынша)',
+  'receipt.currency': 'Валюта',
 };

@@ -1,13 +1,16 @@
 import { BUILT_IN_CATEGORIES, OTHER_CATEGORY_ID } from '@/constants/categories';
 import { DuplicateReceiptError, useReceiptStore } from '@/store/receiptStore';
+import { appCurrency, useSettingsStore } from '@/store/settingsStore';
 import type { Card, Receipt } from '@/types';
 import { guessCategoryKey, matchBrand } from '@/utils/cardRecognition';
+import { detectCurrency } from '@/utils/currency';
 import { fold, parseReceipt } from '@/utils/receipt';
 import { ImageCodeReader } from '../../modules/image-code-reader';
 import { deleteTempFile } from './imageService';
 
 /** Default currency until a currency setting exists. */
-export const DEFAULT_CURRENCY = '₼';
+/** Kept for older call sites; new code uses the app currency from settings. */
+export const DEFAULT_CURRENCY = 'AZN';
 
 /** True when this build can read receipts (iOS with the native reader). */
 export const canReadReceipts = !!ImageCodeReader;
@@ -81,6 +84,7 @@ export const scanReceipt = async (photoUri: string, cards: readonly Card[]): Pro
     merchant: brand?.name ?? card?.name ?? parsed.merchant,
     cardId: card?.id ?? null,
     categoryId,
-    currency: DEFAULT_CURRENCY,
+    // The currency printed on the receipt, else the one the app uses.
+    currency: detectCurrency(reading.lines.map((l) => l.text)) ?? appCurrency(useSettingsStore.getState()),
   });
 };

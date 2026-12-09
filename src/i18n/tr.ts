@@ -484,4 +484,7 @@ export const tr: Dictionary = {
   'receipt.scannedAt': 'Tarandı: {date}',
   'receipt.addedAt': 'Eklendi: {date}',
   'purchases.showLess': 'Daha az göster',
+  'settings.currency': 'Para birimi',
+  'settings.currency.auto': 'Otomatik (bölgeye göre)',
+  'receipt.currency': 'Para birimi',
 };

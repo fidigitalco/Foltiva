@@ -498,4 +498,7 @@ export const fr: Dictionary = {
   'receipt.scannedAt': 'Scanné le {date}',
   'receipt.addedAt': 'Ajouté le {date}',
   'purchases.showLess': 'Afficher moins',
+  'settings.currency': 'Devise',
+  'settings.currency.auto': 'Automatique (selon la région)',
+  'receipt.currency': 'Devise',
 };

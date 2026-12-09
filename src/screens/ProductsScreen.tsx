@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Package, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
@@ -11,9 +11,8 @@ import { SearchBar } from '@/components/SearchBar';
 import { Unverified } from '@/components/Unverified';
 import { useT } from '@/hooks/useT';
 import { localeTag } from '@/i18n';
-import { DEFAULT_CURRENCY } from '@/services/receiptService';
 import { useReceiptStore } from '@/store/receiptStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { appCurrency, useSettingsStore } from '@/store/settingsStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { formatMoney } from '@/utils/balance';
 import { formatDateTime } from '@/utils/dates';
@@ -30,8 +29,11 @@ export const ProductsScreen = () => {
   const receipts = useReceiptStore((s) => s.receipts);
   const itemsByReceipt = useReceiptStore((s) => s.items);
   const [search, setSearch] = useState('');
-  const [open, setOpen] = useState<string | null>(null);
-  const money = (n: number) => formatMoney(n, DEFAULT_CURRENCY, locale);
+  // `?product=<key>` opens one product straight away (links from insights).
+  const { product } = useLocalSearchParams<{ product?: string }>();
+  const [open, setOpen] = useState<string | null>(product ?? null);
+  const currency = useSettingsStore(appCurrency);
+  const money = (n: number) => formatMoney(n, currency, locale);
 
   const items = useMemo(() => Object.values(itemsByReceipt).flat(), [itemsByReceipt]);
   const byId = useMemo(() => new Map(receipts.map((r) => [r.id, r])), [receipts]);

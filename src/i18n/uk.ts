@@ -485,4 +485,7 @@ export const uk: Dictionary = {
   'receipt.scannedAt': 'Відскановано: {date}',
   'receipt.addedAt': 'Додано: {date}',
   'purchases.showLess': 'Згорнути',
+  'settings.currency': 'Валюта',
+  'settings.currency.auto': 'Автоматично (за регіоном)',
+  'receipt.currency': 'Валюта',
 };

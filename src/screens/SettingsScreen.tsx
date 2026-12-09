@@ -26,7 +26,8 @@ import { LANGUAGES } from '@/i18n';
 import { BackupError, exportBackup, materializeImages, pickBackupFile } from '@/services/backupService';
 import { haptics } from '@/services/hapticsService';
 import { useEntitlementStore } from '@/store/entitlementStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { deviceCurrency, useSettingsStore } from '@/store/settingsStore';
+import { CURRENCIES, symbolOf } from '@/utils/currency';
 import { toast } from '@/store/toastStore';
 import { useWalletStore } from '@/store/walletStore';
 import { APP_FULL_NAME } from '@/constants/brand';
@@ -44,6 +45,8 @@ export const SettingsScreen = () => {
   const hapticsOn = useSettingsStore((s) => s.haptics);
   const setTheme = useSettingsStore((s) => s.setTheme);
   const setLanguage = useSettingsStore((s) => s.setLanguage);
+  const currency = useSettingsStore((s) => s.currency);
+  const setCurrency = useSettingsStore((s) => s.setCurrency);
   const setHaptics = useSettingsStore((s) => s.setHaptics);
   const cards = useWalletStore((s) => s.cards);
   const categories = useWalletStore((s) => s.categories);
@@ -189,6 +192,25 @@ export const SettingsScreen = () => {
               label: l.native,
               description: l.native === l.label ? undefined : l.label,
             }))}
+          />
+        </View>
+
+        <View style={styles.block}>
+          <AppText variant="micro" color="textTertiary" style={styles.label}>
+            {t('settings.currency').toUpperCase()}
+          </AppText>
+          <Dropdown<string>
+            accessibilityLabel={t('settings.currency')}
+            value={currency ?? 'auto'}
+            onChange={(value) => setCurrency(value === 'auto' ? null : value)}
+            options={[
+              {
+                value: 'auto',
+                label: t('settings.currency.auto'),
+                description: `${symbolOf(deviceCurrency())} ${deviceCurrency()}`,
+              },
+              ...CURRENCIES.map((c) => ({ value: c.code, label: `${c.symbol}  ${c.code}` })),
+            ]}
           />
         </View>
 

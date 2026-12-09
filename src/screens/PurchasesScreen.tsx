@@ -29,9 +29,8 @@ import { useCategories } from '@/hooks/useCategories';
 import { useT } from '@/hooks/useT';
 import { localeTag } from '@/i18n';
 import { haptics } from '@/services/hapticsService';
-import { DEFAULT_CURRENCY } from '@/services/receiptService';
 import { useReceiptStore } from '@/store/receiptStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { appCurrency, useSettingsStore } from '@/store/settingsStore';
 import { useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Receipt } from '@/types';
@@ -58,7 +57,8 @@ export const PurchasesScreen = () => {
   const [now] = useState(() => Date.now());
   const [month, setMonth] = useState<MonthKey>(() => monthOf(now));
 
-  const money = (n: number) => formatMoney(n, DEFAULT_CURRENCY, locale);
+  const currency = useSettingsStore(appCurrency);
+  const money = (n: number) => formatMoney(n, currency, locale);
   const items = useMemo(() => Object.values(itemsByReceipt).flat(), [itemsByReceipt]);
   const summary = useMemo(() => summarizeMonth(receipts, month, t('receipt.unknownMerchant')), [receipts, month, t]);
   const insights = useMemo(

@@ -488,4 +488,7 @@ export const az: Dictionary = {
   'receipt.scannedAt': 'Skan edilib: {date}',
   'receipt.addedAt': 'Əlavə olunub: {date}',
   'purchases.showLess': 'Daha az göstər',
+  'settings.currency': 'Valyuta',
+  'settings.currency.auto': 'Avtomatik (regiona görə)',
+  'receipt.currency': 'Valyuta',
 };

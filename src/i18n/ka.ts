@@ -489,4 +489,7 @@ export const ka: Dictionary = {
   'receipt.scannedAt': 'დასკანერდა: {date}',
   'receipt.addedAt': 'დაემატა: {date}',
   'purchases.showLess': 'ნაკლების ჩვენება',
+  'settings.currency': 'ვალუტა',
+  'settings.currency.auto': 'ავტომატური (რეგიონის მიხედვით)',
+  'receipt.currency': 'ვალუტა',
 };
