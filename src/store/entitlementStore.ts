@@ -5,12 +5,15 @@ import {
   NO_ENTITLEMENT,
   PRO_LIFETIME_PRODUCT_ID,
   type EntitlementSnapshot,
+  type ProProduct,
   type PurchaseResult,
 } from '@/entitlements';
 
 interface EntitlementState extends EntitlementSnapshot {
   ready: boolean;
   purchasesAvailable: boolean;
+  /** The lifetime Pro product with its localized price, once loaded from the provider. */
+  product: ProProduct | null;
   init: () => Promise<void>;
   purchaseLifetime: () => Promise<PurchaseResult>;
   restore: () => Promise<EntitlementSnapshot>;
@@ -27,10 +30,15 @@ export const useEntitlementStore = create<EntitlementState>((set) => ({
   ...NO_ENTITLEMENT,
   ready: false,
   purchasesAvailable: entitlementProvider.purchasesAvailable,
+  product: null,
 
   init: async () => {
-    const snapshot = await entitlementProvider.getSnapshot().catch(() => NO_ENTITLEMENT);
-    set({ ...snapshot, ready: true });
+    const [snapshot, products] = await Promise.all([
+      entitlementProvider.getSnapshot().catch(() => NO_ENTITLEMENT),
+      entitlementProvider.getProducts().catch((): ProProduct[] => []),
+    ]);
+    const product = products.find((p) => p.id === PRO_LIFETIME_PRODUCT_ID) ?? null;
+    set({ ...snapshot, product, ready: true });
   },
 
   purchaseLifetime: async () => {

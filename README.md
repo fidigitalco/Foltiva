@@ -1,8 +1,8 @@
-# Kardly — Universal Card Wallet
+# Foltiva — Universal Card Wallet
 
 **Every card, one place.**
 
-Kardly is an offline-first, privacy-focused wallet for loyalty, membership, gym, coffee shop, pharmacy and store cards.
+Foltiva is an offline-first, privacy-focused wallet for loyalty, membership, gym, coffee shop, pharmacy and store cards.
 No accounts, no backend, no tracking. Everything lives in a local SQLite database on the device.
 
 ## Stack
@@ -63,14 +63,14 @@ npm run test:unit
 - **Checkout mode** — white fullscreen, max-size code, brightness boosted and restored on exit/background, screen kept awake.
   Image-only cards show their image.
 - **Categories** — 10 built-ins with counts, custom categories (name/icon/color), deleting moves cards to *Other*.
-- **Settings** — Kardly Pro status, System/Light/Dark (Dark default), English/Azərbaycanca/Türkçe dropdown, haptics toggle,
+- **Settings** — Foltiva Pro status, System/Light/Dark (Dark default), English/Azərbaycanca/Türkçe dropdown, haptics toggle,
   JSON backup export (unencrypted-file warning, share sheet, temp copy deleted) and validated import, remove demo cards,
   **Erase all data**, Privacy, About, version.
 - **Card designs** — Classic (free) plus Gradient, Aurora and Carbon (Pro), drawn as vectors with no bundled images.
 
 ## Privacy & monetization
 
-Kardly is local-first: no account, no backend, no analytics/ads/tracking SDKs, no network requests from app code
+Foltiva is local-first: no account, no backend, no analytics/ads/tracking SDKs, no network requests from app code
 (audited; 0 external requests across the e2e flow). Read before shipping:
 
 - [`docs/PRIVACY_POLICY.md`](docs/PRIVACY_POLICY.md): store-ready policy draft (fill in the placeholders, host it).
@@ -94,13 +94,13 @@ The logo is a "K" built from cards: a white card standing on edge and two emeral
 the front one stacked over the back one. All variants come from one geometric definition in
 `scripts/generate-brand.py`, which writes the SVGs in `assets/brand/`:
 
-- `kardly-icon.svg`: rounded app tile, for docs and store listings
-- `kardly-icon-ios.svg`: full-bleed square (iOS applies its own corner mask)
-- `kardly-mark.svg` / `kardly-mark-mono.svg`: mark only, transparent, color and single-color
+- `foltiva-icon.svg`: rounded app tile, for docs and store listings
+- `foltiva-icon-ios.svg`: full-bleed square (iOS applies its own corner mask)
+- `foltiva-mark.svg` / `foltiva-mark-mono.svg`: mark only, transparent, color and single-color
 - `android-foreground.svg` / `android-background.svg` / `android-monochrome.svg`: adaptive icon layers, mark inside the safe zone
 
 The app icon PNGs in `assets/` are rendered from these (the iOS icon is flattened to RGB, since App Store icons can't have alpha).
-In the app, `src/components/KardlyLogo.tsx` draws the same mark with react-native-svg.
+In the app, `src/components/FoltivaLogo.tsx` draws the same mark with react-native-svg.
 
 ## Known platform limitation
 

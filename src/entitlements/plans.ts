@@ -1,5 +1,5 @@
 /**
- * Plan rules for Kardly Free and Kardly Pro.
+ * Plan rules for Foltiva Free and Foltiva Pro.
  *
  * This module is intentionally dependency-free (no React Native, no store) so the rules can be
  * unit-tested in plain Node and reused by any future billing provider.
@@ -11,18 +11,21 @@
 export const FREE_CARD_LIMIT = 20;
 
 /** Store product identifier for the one-time "Lifetime Pro" purchase (configure the same id in App Store Connect / Play Console). */
-export const PRO_LIFETIME_PRODUCT_ID = 'kardly_pro_lifetime';
+export const PRO_LIFETIME_PRODUCT_ID = 'foltiva_pro_lifetime';
 
 export type PlanTier = 'free' | 'pro';
 
-export type ProFeature = 'unlimitedCards' | 'premiumDesigns' | 'advancedCustomization' | 'widgets';
+export type ProFeature =
+  'unlimitedCards' | 'premiumDesigns' | 'customLooks' | 'colorsIcons' | 'balanceTracking' | 'balanceHistory';
 
 /** `available` features are implemented today; `planned` ones are announced but not built yet. */
 export const PRO_FEATURES: readonly { id: ProFeature; status: 'available' | 'planned' }[] = [
   { id: 'unlimitedCards', status: 'available' },
   { id: 'premiumDesigns', status: 'available' },
-  { id: 'advancedCustomization', status: 'planned' },
-  { id: 'widgets', status: 'planned' },
+  { id: 'customLooks', status: 'available' },
+  { id: 'colorsIcons', status: 'available' },
+  { id: 'balanceTracking', status: 'available' },
+  { id: 'balanceHistory', status: 'available' },
 ];
 
 export type CardDesign = 'classic' | 'gradient' | 'aurora' | 'carbon';
@@ -67,4 +70,13 @@ export const isOverFreeLimit = (limitedCount: number, isPro: boolean): boolean =
 export const canUseDesign = (design: CardDesign, isPro: boolean, currentDesign?: CardDesign | null): boolean => {
   if (isPro || design === currentDesign) return true;
   return CARD_DESIGNS.find((d) => d.id === design)?.tier === 'free';
+};
+
+/**
+ * Whether a palette option (color, icon…) can be *selected*. Options in `freeOptions` are always
+ * available; anything else needs Pro — except the value the item already has, which stays selectable.
+ */
+export const canUseOption = <T>(option: T, freeOptions: readonly T[], isPro: boolean, current?: T | null): boolean => {
+  if (isPro || freeOptions.includes(option)) return true;
+  return current !== undefined && current !== null && option === current;
 };

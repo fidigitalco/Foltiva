@@ -3,15 +3,16 @@ import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import { isBarcodeFormat } from '@/constants/barcodeFormats';
+import { isCategoryIconName } from '@/constants/categories';
 import { DEFAULT_CARD_DESIGN, isCardDesign } from '@/entitlements/plans';
-import type { BackupFile, Card, Category } from '@/types';
+import type { BackupFile, BalanceEntry, Card, Category } from '@/types';
 import { isHexColor } from '@/utils/color';
 import { readImageBase64, writeImageBase64 } from './imageService';
 
 /** Backups larger than this are rejected before parsing, to keep memory use bounded. */
 export const MAX_BACKUP_BYTES = 50 * 1024 * 1024;
 
-const BACKUP_PREFIX = 'kardly-backup-';
+const BACKUP_PREFIX = 'foltiva-backup-';
 
 export class BackupError extends Error {
   constructor(public readonly code: 'invalid' | 'sharing' | 'io' | 'tooLarge') {
@@ -19,8 +20,12 @@ export class BackupError extends Error {
   }
 }
 
-export const buildBackup = async (cards: Card[], categories: Category[]): Promise<BackupFile> => ({
-  app: 'kardly',
+export const buildBackup = async (
+  cards: Card[],
+  categories: Category[],
+  balanceHistory: BalanceEntry[] = [],
+): Promise<BackupFile> => ({
+  app: 'foltiva',
   version: 1,
   exportedAt: new Date().toISOString(),
   categories: categories.filter((c) => c.isCustom),
@@ -31,11 +36,12 @@ export const buildBackup = async (cards: Card[], categories: Category[]): Promis
       logoData: await readImageBase64(card.logoUri),
     })),
   ),
+  balanceHistory,
 });
 
 /**
  * Removes temporary backup files from the app cache. The exported JSON is not encrypted,
- * so Kardly keeps its own copy only for as long as the share sheet needs it.
+ * so Foltiva keeps its own copy only for as long as the share sheet needs it.
  */
 export const clearTemporaryBackups = (): void => {
   try {
@@ -49,11 +55,15 @@ export const clearTemporaryBackups = (): void => {
 
 /**
  * Writes the backup to a temporary file, opens the system share sheet, then deletes the temporary
- * copy. Nothing is uploaded by Kardly: the user decides where the file goes (Files, AirDrop, e-mail…).
+ * copy. Nothing is uploaded by Foltiva: the user decides where the file goes (Files, AirDrop, e-mail…).
  */
-export const exportBackup = async (cards: Card[], categories: Category[]): Promise<void> => {
+export const exportBackup = async (
+  cards: Card[],
+  categories: Category[],
+  balanceHistory: BalanceEntry[] = [],
+): Promise<void> => {
   if (!(await Sharing.isAvailableAsync())) throw new BackupError('sharing');
-  const backup = await buildBackup(cards, categories);
+  const backup = await buildBackup(cards, categories, balanceHistory);
   const stamp = new Date().toISOString().slice(0, 10);
   const file = new File(Paths.cache, `${BACKUP_PREFIX}${stamp}.json`);
   try {
@@ -67,7 +77,7 @@ export const exportBackup = async (cards: Card[], categories: Category[]): Promi
     await Sharing.shareAsync(file.uri, {
       mimeType: 'application/json',
       UTI: 'public.json',
-      dialogTitle: 'Kardly backup',
+      dialogTitle: 'Foltiva backup',
     });
   } finally {
     try {
@@ -84,6 +94,7 @@ const num = (v: unknown, fallback: number): number => (typeof v === 'number' && 
 export interface ParsedBackup {
   cards: Card[];
   categories: Category[];
+  balanceHistory: BalanceEntry[];
   /** Raw image payloads keyed by card id, materialised only after the user confirms. */
   images: Record<string, { image?: string | null; logo?: string | null }>;
 }
@@ -98,7 +109,9 @@ export const parseBackup = (text: string): ParsedBackup => {
   }
   if (!json || typeof json !== 'object') throw new BackupError('invalid');
   const data = json as Partial<BackupFile>;
-  if (data.app !== 'kardly' || !Array.isArray(data.cards)) throw new BackupError('invalid');
+  if ((data.app !== 'foltiva' && data.app !== 'kardly') || !Array.isArray(data.cards)) {
+    throw new BackupError('invalid');
+  }
 
   const now = Date.now();
   const categories: Category[] = (Array.isArray(data.categories) ? data.categories : [])
@@ -107,7 +120,7 @@ export const parseBackup = (text: string): ParsedBackup => {
       id: c.id,
       key: null,
       name: c.name.slice(0, 40),
-      icon: str(c.icon) ? c.icon : 'tag',
+      icon: isCategoryIconName(c.icon) ? c.icon : 'tag',
       color: isHexColor(c.color) ? c.color : '#64748B',
       isCustom: true,
       sortOrder: num(c.sortOrder, 100 + i),
@@ -132,6 +145,9 @@ export const parseBackup = (text: string): ParsedBackup => {
       categoryId: str(c.categoryId) ?? 'cat_other',
       color: isHexColor(c.color) ? c.color : '#10B981',
       design: isCardDesign(c.design) ? c.design : DEFAULT_CARD_DESIGN,
+      icon: isCategoryIconName(c.icon) ? c.icon : null,
+      balance: typeof c.balance === 'number' && Number.isFinite(c.balance) ? c.balance : null,
+      balanceUnit: str(c.balanceUnit)?.slice(0, 16) ?? null,
       imageUri: null,
       logoUri: null,
       description: str(c.description),
@@ -144,7 +160,19 @@ export const parseBackup = (text: string): ParsedBackup => {
     });
     images[id] = { image: str(c.imageData), logo: str(c.logoData) };
   }
-  return { cards, categories, images };
+
+  const cardIds = new Set(cards.map((c) => c.id));
+  const balanceHistory: BalanceEntry[] = [];
+  for (const raw of Array.isArray(data.balanceHistory) ? (data.balanceHistory as unknown[]) : []) {
+    if (!raw || typeof raw !== 'object') continue;
+    const e = raw as Record<string, unknown>;
+    const id = str(e.id);
+    const cardId = str(e.cardId);
+    if (!id || !cardId || !cardIds.has(cardId)) continue;
+    if (typeof e.amount !== 'number' || !Number.isFinite(e.amount)) continue;
+    balanceHistory.push({ id, cardId, amount: e.amount, recordedAt: num(e.recordedAt, now) });
+  }
+  return { cards, categories, balanceHistory, images };
 };
 
 export const pickBackupFile = async (): Promise<ParsedBackup | null> => {

@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Kardly",
-    "slug": "kardly",
-    "scheme": "kardly",
+    "name": "Foltiva: Card Wallet",
+    "slug": "foltiva",
+    "scheme": "foltiva",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -15,11 +15,12 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.kardly.wallet",
+      "bundleIdentifier": "app.foltiva.wallet",
       "infoPlist": {
-        "NSCameraUsageDescription": "Kardly uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on your device; nothing is recorded or uploaded.",
-        "NSPhotoLibraryUsageDescription": "Kardly reads only the photo you choose, to find a card's barcode or use it as card artwork. Photos stay on your device.",
-        "ITSAppUsesNonExemptEncryption": false
+        "NSCameraUsageDescription": "Foltiva uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on your device; nothing is recorded or uploaded.",
+        "NSPhotoLibraryUsageDescription": "Foltiva reads only the photo you choose, to find a card's barcode or use it as card artwork. Photos stay on your device.",
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDisplayName": "Foltiva"
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -57,7 +58,7 @@
       }
     },
     "android": {
-      "package": "app.kardly.wallet",
+      "package": "app.foltiva.wallet",
       "adaptiveIcon": {
         "backgroundColor": "#0E0F11",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -92,7 +93,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Kardly uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on your device; nothing is recorded or uploaded.",
+          "cameraPermission": "Foltiva uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on your device; nothing is recorded or uploaded.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
@@ -100,8 +101,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Kardly reads only the photo you choose, to find a card's barcode or use it as card artwork. Photos stay on your device.",
-          "cameraPermission": "Kardly uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on your device; nothing is recorded or uploaded.",
+          "photosPermission": "Foltiva reads only the photo you choose, to find a card's barcode or use it as card artwork. Photos stay on your device.",
+          "cameraPermission": "Foltiva uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on your device; nothing is recorded or uploaded.",
           "microphonePermission": false
         }
       ]

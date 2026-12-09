@@ -1,17 +1,22 @@
-# Kardly — Monetization architecture (Freemium + Lifetime Pro)
+# Foltiva — Monetization architecture (Freemium + Lifetime Pro)
 
-Status: **prepared, not selling.** No payment processing is implemented. The app shows Pro as "coming soon".
+Status: **prepared, not selling.** No payment processing is implemented. Release builds show Pro as "coming soon";
+development builds run a simulated purchase (`localProvider`) with a placeholder price of $4.99.
 
 ## Plans
 
-| | Free | Pro (one-time, lifetime) |
+| | Free | Pro (one-time, lifetime) — **$4.99** |
 | --- | --- | --- |
 | Cards | Up to **20** (demo cards don't count) | Unlimited |
-| Barcode & QR scanning, photo import, manual and code-less (custom) cards | ✓ | ✓ |
+| Barcode & QR scanning, photo import, manual and code-less cards, search, categories | ✓ | ✓ |
 | Offline, local backup export/import | ✓ | ✓ |
 | Card designs | Classic | Classic + Gradient, Aurora, Carbon |
-| Advanced customization | — | Planned |
-| Widgets & future premium features | — | Planned |
+| Custom card looks (card icon, any hex color) | — | ✓ |
+| Extra card/category colors and icons | — | ✓ |
+| Balance tracking + balance history | — | ✓ |
+
+**Future:** iCloud sync — only after its running cost and technical constraints are worked out; it may be priced
+separately from Lifetime Pro.
 
 Rules live in one dependency-free module, `src/entitlements/plans.ts`, which is covered by `tests/plans.test.ts`
 (`npm run test:unit`).
@@ -50,7 +55,7 @@ Provider requirements:
 2. `purchase()` maps store outcomes to `purchased | cancelled | pending | error`.
 3. `restore()` is mandatory: both stores require a visible *Restore purchases* (already on the Pro screen).
 4. `clearCache()` is called by *Erase all data*. The real purchase stays restorable from the store account.
-5. Product id: `kardly_pro_lifetime` (`PRO_LIFETIME_PRODUCT_ID`). iOS: non-consumable. Android: one-time in-app
+5. Product id: `foltiva_pro_lifetime` (`PRO_LIFETIME_PRODUCT_ID`). iOS: non-consumable. Android: one-time in-app
    product.
 
 The developer "simulate Pro" switch works only when `__DEV__` is true. Release builds ignore it.
@@ -67,7 +72,7 @@ Either option needs a development build (native code). It does not run in Expo G
 
 ## Paywall UX (implemented)
 
-- `Settings → Kardly Pro`: shows "x of 20 free cards used" or "Active".
+- `Settings → Foltiva Pro`: shows "x of 20 free cards used" or "Active".
 - `/pro` modal: features (planned ones marked *Coming soon*), Free-forever list, never-locked promise, disabled
   "Lifetime Pro — coming soon" button, Restore purchases.
 - Locked design tap, the limit banner and the store guard all route to `/pro`.

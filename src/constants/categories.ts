@@ -56,3 +56,60 @@ export const CATEGORY_COLORS = [
   '#F59E0B',
   '#64748B',
 ] as const;
+
+/** Pro: extra category colors. */
+export const PRO_CATEGORY_COLORS = [
+  '#14B8A6',
+  '#1E3A8A',
+  '#9333EA',
+  '#C026D3',
+  '#BE123C',
+  '#F97316',
+  '#B45309',
+  '#65A30D',
+] as const;
+
+/** Pro: extra icons for categories and card faces. */
+export const PRO_ICONS: readonly CategoryIconName[] = [
+  'utensils',
+  'pizza',
+  'wine',
+  'fuel',
+  'train',
+  'bike',
+  'bed',
+  'film',
+  'music',
+  'gamepad',
+  'graduation-cap',
+  'stethoscope',
+  'baby',
+  'paw-print',
+  'scissors',
+  'wrench',
+  'smartphone',
+  'house',
+  'leaf',
+  'flower',
+  'gem',
+  'crown',
+  'store',
+  'landmark',
+  'credit-card',
+  'percent',
+  'cake',
+  'trophy',
+];
+
+/** Every icon a card face can show (card icons are a Pro feature). */
+export const CARD_ICONS: readonly CategoryIconName[] = [
+  ...CUSTOM_CATEGORY_ICONS,
+  'shopping-cart',
+  'shirt',
+  'sparkles',
+  'pill',
+  ...PRO_ICONS,
+];
+
+export const isCategoryIconName = (value: unknown): value is CategoryIconName =>
+  typeof value === 'string' && (CARD_ICONS as readonly string[]).includes(value);

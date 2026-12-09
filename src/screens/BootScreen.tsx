@@ -2,7 +2,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
-import { KardlyLogo } from '@/components/KardlyLogo';
+import { AppLogo } from '@/components/AppLogo';
 import { useT } from '@/hooks/useT';
 import { useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -17,7 +17,7 @@ export const BootScreen = () => {
 
   return (
     <View style={[styles.wrap, { backgroundColor: colors.background }]}>
-      <KardlyLogo size={80} />
+      <AppLogo size={80} />
       {status === 'error' ? (
         <View style={styles.error}>
           <AppText variant="heading" align="center">

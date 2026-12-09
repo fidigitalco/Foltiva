@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { settingsRepository } from '@/database/settingsRepository';
-import { detectDeviceLanguage } from '@/i18n';
+import { detectDeviceLanguage, isLanguage } from '@/i18n';
 import { setHapticsEnabled } from '@/services/hapticsService';
 import type { Language, SortMode, ThemePreference } from '@/types';
 
@@ -36,10 +36,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
   hydrate: (values) => {
     const theme =
       values.theme === 'light' || values.theme === 'system' || values.theme === 'dark' ? values.theme : 'dark';
-    const language =
-      values.language === 'en' || values.language === 'az' || values.language === 'tr'
-        ? values.language
-        : detectDeviceLanguage();
+    const language = isLanguage(values.language) ? values.language : detectDeviceLanguage();
     const haptics = values.haptics !== 'false';
     const sort = values.sort === 'alphabetical' ? 'alphabetical' : 'recent';
     setHapticsEnabled(haptics);

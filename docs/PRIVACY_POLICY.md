@@ -1,20 +1,20 @@
-# Kardly — Privacy Policy
+# Foltiva — Privacy Policy
 
-_Last updated: December 2026 · Applies to Kardly 1.0.0 for iOS and Android_
+_Last updated: December 2026 · Applies to Foltiva 1.0.0 for iOS and Android_
 
 > **Before publishing:** replace the placeholders in `[brackets]`, host this page at a public URL
 > (both stores require one), and re-check every statement against the build you submit
 > (see `docs/APP_STORE_PRIVACY.md` → "Release checklist").
 
-Kardly ("the app") is a wallet for loyalty, membership and store cards, published by **[Developer / company name]**
-("we"). Kardly is built to work without an account, without our own servers and without collecting your card information.
+Foltiva ("the app") is a wallet for loyalty, membership and store cards, published by **[Developer / company name]**
+("we"). Foltiva is built to work without an account, without our own servers and without collecting your card information.
 
 ## 1. Summary
 
 - **No account.** You never sign up or log in.
 - **Your cards stay on your device.** Card names, barcode and QR values, photos, categories, favorites and settings are
   stored only in the app's private storage on your phone.
-- **No Kardly server.** We do not operate a backend or cloud sync, and the app does not upload your cards.
+- **No Foltiva server.** We do not operate a backend or cloud sync, and the app does not upload your cards.
 - **No tracking or advertising.** The app contains no analytics, advertising or tracking SDKs.
 - **We never sell your data.** We don't receive your card data, so we cannot sell or share it.
 
@@ -41,21 +41,21 @@ You can withdraw camera or photo access at any time in your phone's settings. Ma
 
 ## 4. Barcode scanning on Android (Google ML Kit)
 
-On Android, Kardly reads barcodes with Google's **ML Kit** barcode-scanning library, which runs on the device. Camera
+On Android, Foltiva reads barcodes with Google's **ML Kit** barcode-scanning library, which runs on the device. Camera
 images and decoded codes are processed locally. According to Google, ML Kit may contact Google servers to receive updates
 and may send usage and performance metrics about the library to Google. That collection is performed by Google under
-[Google's terms and privacy policy](https://policies.google.com/privacy); Kardly does not receive this data. On iOS,
+[Google's terms and privacy policy](https://policies.google.com/privacy); Foltiva does not receive this data. On iOS,
 scanning uses Apple's on-device frameworks and an open-source decoder.
 
 ## 5. Backups
 
 **Backup files you export.** "Export backup" creates a JSON file that contains your cards and photos and opens your
 phone's share sheet. The file is **not encrypted**; anyone who has it can read it. It goes only where you send it
-(for example Files, AirDrop or e-mail), and those destinations are governed by their own providers' terms. Kardly deletes
+(for example Files, AirDrop or e-mail), and those destinations are governed by their own providers' terms. Foltiva deletes
 its own temporary copy after sharing.
 
 **Your phone's device backup.** If iCloud Backup (iOS) or Google device backup (Android) is turned on, your phone's
-operating system may include Kardly's local data in that backup, so your cards can be restored on a new phone. These
+operating system may include Foltiva's local data in that backup, so your cards can be restored on a new phone. These
 backups are created, stored and protected by Apple or Google under your account. We cannot access them. You control
 them in your phone's settings.
 
@@ -70,16 +70,16 @@ them in your phone's settings.
 Because we hold no personal data about you, we cannot look up, export or delete data on our side: everything is under
 your control on your device.
 
-## 7. Future in-app purchase (Kardly Pro)
+## 7. Future in-app purchase (Foltiva Pro)
 
-Kardly may later offer an optional one-time "Kardly Pro" purchase. Purchases would be processed by Apple (App Store) or
+Foltiva may later offer an optional one-time "Foltiva Pro" purchase. Purchases would be processed by Apple (App Store) or
 Google (Google Play) under their terms. We would not receive your payment details. **Before Pro launches, this policy will
 be updated** to describe exactly which purchase information is processed, and by whom (for example the store, or a
 purchase-validation service if one is used).
 
 ## 8. Children
 
-Kardly is not directed at children and does not knowingly collect personal information from anyone.
+Foltiva is not directed at children and does not knowingly collect personal information from anyone.
 
 ## 9. Security
 

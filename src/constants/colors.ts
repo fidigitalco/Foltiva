@@ -16,4 +16,26 @@ export const CARD_COLORS = [
   '#F5F5F4', // pearl
 ] as const;
 
+/** Pro: extra card backgrounds. */
+export const PRO_CARD_COLORS = [
+  '#0EA5E9', // sky
+  '#06B6D4', // cyan
+  '#14B8A6', // aqua
+  '#1E3A8A', // navy
+  '#312E81', // midnight
+  '#9333EA', // purple
+  '#C026D3', // fuchsia
+  '#BE123C', // crimson
+  '#7F1D1D', // burgundy
+  '#F97316', // tangerine
+  '#B45309', // bronze
+  '#A3A3A3', // silver
+  '#3F6212', // olive
+  '#14532D', // forest
+  '#0C0A09', // onyx
+  '#FDE68A', // champagne
+] as const;
+
+export const ALL_CARD_COLORS: readonly string[] = [...CARD_COLORS, ...PRO_CARD_COLORS];
+
 export const DEFAULT_CARD_COLOR = CARD_COLORS[0];

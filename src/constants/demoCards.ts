@@ -15,6 +15,9 @@ export const buildDemoCards = (now: number): Card[] => {
     isDemo: true,
     lastUsedAt: null,
     design: 'classic',
+    icon: null,
+    balance: null,
+    balanceUnit: null,
   } as const;
   const minutes = (n: number) => now - n * 60_000;
   return [
@@ -74,7 +77,7 @@ export const buildDemoCards = (now: number): Card[] => {
       ...base,
       id: 'demo_coffee',
       name: 'Coffee Club',
-      barcodeValue: 'KARDLY-DEMO:COFFEE-CLUB:0042',
+      barcodeValue: 'FOLTIVA-DEMO:COFFEE-CLUB:0042',
       barcodeFormat: 'qr',
       categoryId: 'cat_food',
       color: '#78350F',

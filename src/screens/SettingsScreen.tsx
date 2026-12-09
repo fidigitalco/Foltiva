@@ -29,6 +29,7 @@ import { useEntitlementStore } from '@/store/entitlementStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { toast } from '@/store/toastStore';
 import { useWalletStore } from '@/store/walletStore';
+import { APP_FULL_NAME } from '@/constants/brand';
 import { confirm } from '@/utils/confirm';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { Language, ThemePreference } from '@/types';
@@ -66,7 +67,7 @@ export const SettingsScreen = () => {
     if (!ok) return;
     setBusy('export');
     try {
-      await exportBackup(cards, categories);
+      await exportBackup(cards, categories, useWalletStore.getState().balanceHistory);
       haptics.success();
     } catch (e) {
       haptics.error();
@@ -90,7 +91,7 @@ export const SettingsScreen = () => {
         cancelLabel: t('common.cancel'),
       });
       if (!ok) return;
-      const count = await importBackup(materializeImages(parsed), parsed.categories);
+      const count = await importBackup(materializeImages(parsed), parsed.categories, parsed.balanceHistory);
       haptics.success();
       toast.success(t('backup.imported', { n: count }));
     } catch (e) {
@@ -250,16 +251,19 @@ export const SettingsScreen = () => {
 
         <ListGroup title={t('settings.about')}>
           <ListRow icon={Shield} title={t('settings.privacy')} onPress={() => router.push('/settings/privacy')} />
-          <ListRow icon={Info} title={t('settings.aboutKardly')} onPress={() => router.push('/settings/about')} />
+          <ListRow icon={Info} title={t('settings.aboutFoltiva')} onPress={() => router.push('/settings/about')} />
           <ListRow icon={WalletCards} title={t('settings.version')} value={version} chevron={false} />
         </ListGroup>
 
         <View style={[styles.brand, { borderRadius: radius.lg }]}>
           <AppText variant="bodyStrong" color="textSecondary">
-            Kardly
+            {APP_FULL_NAME}
+          </AppText>
+          <AppText variant="micro" color="textTertiary" style={styles.tagline}>
+            {t('app.tagline')}
           </AppText>
           <AppText variant="caption" color="textTertiary">
-            {t('app.tagline')}
+            {t('app.subtitle')}
           </AppText>
         </View>
       </ScrollView>
@@ -268,6 +272,7 @@ export const SettingsScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  tagline: { letterSpacing: 1.2 },
   content: { paddingHorizontal: 20, paddingBottom: 48, gap: 24, maxWidth: 640, width: '100%', alignSelf: 'center' },
   block: { gap: 8 },
   label: { marginLeft: 16 },

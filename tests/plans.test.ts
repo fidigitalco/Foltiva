@@ -66,3 +66,13 @@ test('design ids are validated (unknown values from backups fall back)', () => {
   assert.equal(isCardDesign('holo'), false);
   assert.equal(isCardDesign(undefined), false);
 });
+
+test('palette options: free ones always, Pro ones need Pro, the current value stays selectable', async () => {
+  const { canUseOption } = await import('../src/entitlements/plans.ts');
+  const free = ['#111', '#222'] as const;
+  assert.equal(canUseOption('#111', free, false), true);
+  assert.equal(canUseOption('#999', free, false), false);
+  assert.equal(canUseOption('#999', free, true), true);
+  assert.equal(canUseOption('#999', free, false, '#999'), true);
+  assert.equal(canUseOption<string | null>('gem', [], false, null), false);
+});

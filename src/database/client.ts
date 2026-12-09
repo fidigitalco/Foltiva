@@ -2,6 +2,7 @@ import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
 
 import { runMigrations } from './migrations';
 
+// Kept from before the rename to Foltiva so existing installs keep their data.
 const DB_NAME = 'kardly.db';
 
 let dbPromise: Promise<SQLiteDatabase> | null = null;

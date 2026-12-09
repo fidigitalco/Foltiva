@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { FORMAT_BY_ID, isBarcodeFormat } from '@/constants/barcodeFormats';
+import { isCategoryIconName } from '@/constants/categories';
 import { DEFAULT_CARD_DESIGN, isCardDesign } from '@/entitlements/plans';
 import type { Card } from '@/types';
 import { getDatabase } from './client';
@@ -14,6 +15,9 @@ interface CardRow {
   category_id: string;
   color: string;
   design: string | null;
+  icon: string | null;
+  balance: number | null;
+  balance_unit: string | null;
   image_uri: string | null;
   logo_uri: string | null;
   description: string | null;
@@ -35,6 +39,9 @@ const toCard = (row: CardRow): Card => {
     categoryId: row.category_id,
     color: row.color,
     design: isCardDesign(row.design) ? row.design : DEFAULT_CARD_DESIGN,
+    icon: isCategoryIconName(row.icon) ? row.icon : null,
+    balance: typeof row.balance === 'number' && Number.isFinite(row.balance) ? row.balance : null,
+    balanceUnit: row.balance_unit,
     imageUri: row.image_uri,
     logoUri: row.logo_uri,
     description: row.description,
@@ -59,6 +66,9 @@ const params = (card: Card) => {
     card.categoryId,
     card.color,
     card.design,
+    card.icon,
+    card.balance,
+    card.balanceUnit,
     card.imageUri,
     card.logoUri,
     card.description,
@@ -72,9 +82,9 @@ const params = (card: Card) => {
 };
 
 const UPSERT_SQL = `INSERT OR REPLACE INTO cards
-  (id, name, barcode_value, barcode_format, qr_content, category_id, color, design, image_uri, logo_uri,
-   description, notes, is_favorite, is_demo, created_at, updated_at, last_used_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+  (id, name, barcode_value, barcode_format, qr_content, category_id, color, design, icon, balance, balance_unit,
+   image_uri, logo_uri, description, notes, is_favorite, is_demo, created_at, updated_at, last_used_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 export const cardRepository = {
   async getAll(): Promise<Card[]> {

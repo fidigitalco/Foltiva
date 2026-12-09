@@ -59,6 +59,21 @@ const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
   async (db) => {
     await db.execAsync("ALTER TABLE cards ADD COLUMN design TEXT NOT NULL DEFAULT 'classic';");
   },
+  // v3 — card icons and balance tracking with history (Pro).
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE cards ADD COLUMN icon TEXT;
+      ALTER TABLE cards ADD COLUMN balance REAL;
+      ALTER TABLE cards ADD COLUMN balance_unit TEXT;
+      CREATE TABLE IF NOT EXISTS balance_history (
+        id TEXT PRIMARY KEY NOT NULL,
+        card_id TEXT NOT NULL,
+        amount REAL NOT NULL,
+        recorded_at INTEGER NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_balance_card ON balance_history(card_id, recorded_at);
+    `);
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

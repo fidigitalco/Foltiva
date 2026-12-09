@@ -1,11 +1,13 @@
 import {
   Check,
   Crown,
+  History,
   Infinity as InfinityIcon,
-  LayoutGrid,
   Palette,
   ShieldCheck,
+  Shapes,
   SlidersHorizontal,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react-native';
 import { useState } from 'react';
@@ -27,17 +29,19 @@ import { useTheme } from '@/theme/ThemeProvider';
 const FEATURE_ICONS: Record<ProFeature, LucideIcon> = {
   unlimitedCards: InfinityIcon,
   premiumDesigns: Palette,
-  advancedCustomization: SlidersHorizontal,
-  widgets: LayoutGrid,
+  customLooks: SlidersHorizontal,
+  colorsIcons: Shapes,
+  balanceTracking: Wallet,
+  balanceHistory: History,
 };
 
 const FREE_ITEMS: TranslationKey[] = [
   'pro.free.cards',
+  'pro.free.design',
+  'pro.free.search',
+  'pro.free.categories',
   'pro.free.scan',
-  'pro.free.manual',
-  'pro.free.custom',
   'pro.free.offline',
-  'pro.free.backup',
 ];
 
 export const ProScreen = () => {
@@ -47,6 +51,7 @@ export const ProScreen = () => {
   const isPro = useEntitlementStore((s) => s.isPro);
   const source = useEntitlementStore((s) => s.source);
   const purchasesAvailable = useEntitlementStore((s) => s.purchasesAvailable);
+  const product = useEntitlementStore((s) => s.product);
   const purchaseLifetime = useEntitlementStore((s) => s.purchaseLifetime);
   const restore = useEntitlementStore((s) => s.restore);
   const setDeveloperPro = useEntitlementStore((s) => s.setDeveloperPro);
@@ -181,7 +186,13 @@ export const ProScreen = () => {
         {!isPro ? (
           <View style={styles.actions}>
             <Button
-              label={purchasesAvailable ? t('pro.buy') : t('pro.buySoon')}
+              label={
+                !purchasesAvailable
+                  ? t('pro.buySoon')
+                  : product
+                    ? `${t('pro.buy')} · ${product.displayPrice}`
+                    : t('pro.buy')
+              }
               icon={Crown}
               onPress={onBuy}
               loading={busy === 'buy'}
@@ -191,7 +202,11 @@ export const ProScreen = () => {
               <AppText variant="caption" color="textTertiary" style={styles.center}>
                 {t('pro.purchasesUnavailable')}
               </AppText>
-            ) : null}
+            ) : (
+              <AppText variant="caption" color="textTertiary" style={styles.center}>
+                {t('pro.oneTime')}
+              </AppText>
+            )}
           </View>
         ) : null}
         <Button

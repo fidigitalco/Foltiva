@@ -10,7 +10,8 @@ import { CardTile } from '@/components/CardTile';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
-import { KardlyLogo } from '@/components/KardlyLogo';
+import { AppLogo } from '@/components/AppLogo';
+import { APP_NAME } from '@/constants/brand';
 import { PressableScale } from '@/components/PressableScale';
 import { SearchBar } from '@/components/SearchBar';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -120,6 +121,7 @@ export const WalletScreen = () => {
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
+            style={styles.filtersRow}
             contentContainerStyle={styles.filters}
             keyboardShouldPersistTaps="handled"
           >
@@ -259,9 +261,9 @@ const Header = ({ onAdd, count }: { onAdd: () => void; count: number }) => {
     <View style={styles.header}>
       <View style={styles.brandRow}>
         <View style={styles.brand}>
-          <KardlyLogo size={30} />
+          <AppLogo size={30} />
           <AppText variant="subheading" style={styles.brandText}>
-            Kardly
+            {APP_NAME}
           </AppText>
         </View>
         <IconButton icon={Plus} onPress={onAdd} label={t('wallet.addCard')} tone="accent" />
@@ -270,7 +272,7 @@ const Header = ({ onAdd, count }: { onAdd: () => void; count: number }) => {
         {t(greetingKey())}
       </AppText>
       <AppText variant="callout" color="textSecondary">
-        {count > 0 ? plural(t, 'wallet.cardCount', count) : t('app.tagline')}
+        {count > 0 ? plural(t, 'wallet.cardCount', count) : t('app.subtitle')}
       </AppText>
     </View>
   );
@@ -283,7 +285,8 @@ const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   brandText: { letterSpacing: -0.2 },
   greeting: { marginBottom: 2 },
-  sticky: { paddingHorizontal: H_PAD, paddingTop: 8, paddingBottom: 12, gap: 16 },
+  sticky: { paddingHorizontal: H_PAD, paddingTop: 8, paddingBottom: 12 },
+  filtersRow: { marginTop: 22 },
   filters: { gap: 8, paddingRight: 8 },
   body: { paddingHorizontal: H_PAD, gap: 26, paddingTop: 6 },
   demo: { padding: 12, flexDirection: 'row' },

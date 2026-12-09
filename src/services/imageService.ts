@@ -15,7 +15,7 @@ const extensionOf = (uri: string) => {
   return match ? match[1]!.toLowerCase().replace('jpeg', 'jpg') : 'jpg';
 };
 
-/** True for images already living in Kardly's private storage. */
+/** True for images already living in Foltiva's private storage. */
 export const isManagedImage = (uri: string | null | undefined): boolean => !!uri && uri.startsWith(imagesDir().uri);
 
 /**
@@ -41,7 +41,7 @@ export const deleteImage = (uri: string | null | undefined): void => {
   }
 };
 
-/** Deletes every image Kardly stored (used by "Erase all data"). */
+/** Deletes every image Foltiva stored (used by "Erase all data"). */
 export const deleteAllImages = (): void => {
   try {
     const dir = imagesDir();

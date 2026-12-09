@@ -17,8 +17,9 @@ import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
-import { KardlyLogo } from '@/components/KardlyLogo';
+import { AppLogo } from '@/components/AppLogo';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { APP_FULL_NAME } from '@/constants/brand';
 import { useT } from '@/hooks/useT';
 import type { TranslationKey } from '@/i18n';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -146,11 +147,14 @@ export const AboutScreen = () => {
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
         <View style={styles.aboutHero}>
           <View style={styles.logo}>
-            <KardlyLogo size={96} />
+            <AppLogo size={96} />
           </View>
-          <AppText variant="title">Kardly</AppText>
-          <AppText variant="callout" color="textSecondary">
+          <AppText variant="title">{APP_FULL_NAME}</AppText>
+          <AppText variant="micro" color="accent" style={styles.tagline}>
             {t('app.tagline')}
+          </AppText>
+          <AppText variant="callout" color="textSecondary">
+            {t('app.subtitle')}
           </AppText>
           <AppText variant="caption" color="textTertiary">
             {t('settings.version')} {Constants.expoConfig?.version ?? '1.0.0'}
@@ -158,12 +162,6 @@ export const AboutScreen = () => {
         </View>
         <AppText variant="body" color="textSecondary">
           {t('about.body')}
-        </AppText>
-        <AppText variant="callout" color="textTertiary">
-          {t('about.demoNote')}
-        </AppText>
-        <AppText variant="callout" color="textTertiary">
-          {t('about.builtWith')}
         </AppText>
       </ScrollView>
     </View>
@@ -184,6 +182,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   aboutHero: { alignItems: 'center', gap: 8, paddingVertical: 16 },
+  tagline: { letterSpacing: 1.2, textAlign: 'center' },
   logo: { marginBottom: 8 },
   group: { gap: 8 },
   groupTitle: { marginLeft: 16 },

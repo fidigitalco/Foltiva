@@ -1,4 +1,4 @@
-# Kardly — Local data storage & security evaluation
+# Foltiva — Local data storage & security evaluation
 
 ## Where data lives
 
@@ -6,13 +6,13 @@
 | --- | --- | --- |
 | Database | `expo-sqlite` → `kardly.db` in the app sandbox (iOS: `Documents/SQLite/`; Android: app-private files directory) | WAL mode; `secure_delete = ON` |
 | Card images | `Paths.document/card-images/` | Copied from the picker only when kept |
-| Temporary backup | `Paths.cache/kardly-backup-YYYY-MM-DD.json` | Deleted after the share sheet closes; swept at launch |
+| Temporary backup | `Paths.cache/foltiva-backup-YYYY-MM-DD.json` | Deleted after the share sheet closes; swept at launch |
 
 Nothing is written to shared/external storage, the clipboard (except when the user taps *Copy*) or any remote location.
 
 ## Protections in place
 
-1. **OS sandbox.** Other apps can't read Kardly's files on non-jailbroken / non-rooted devices.
+1. **OS sandbox.** Other apps can't read Foltiva's files on non-jailbroken / non-rooted devices.
 2. **Device encryption at rest.** iOS Data Protection (default class *Complete Until First User Authentication*) and
    Android file-based encryption encrypt the sandbox with keys tied to the device and passcode.
 3. **`PRAGMA secure_delete = ON`.** Deleted rows are overwritten with zeros instead of lingering in free pages.
@@ -52,14 +52,14 @@ user is clearly warned that the file is plain JSON.
 
 `app.json → android.allowBackup` is explicitly `true`, and iOS backs up `Documents/` by default. We keep OS backups
 **on**, so that users don't lose their wallet when they change phones. These backups are encrypted and managed by
-Apple/Google under the user's account, and the in-app Privacy screen discloses this. To exclude Kardly data instead,
+Apple/Google under the user's account, and the in-app Privacy screen discloses this. To exclude Foltiva data instead,
 set `allowBackup: false` (Android) and mark the database and images as excluded from backup on iOS (requires a config
 plugin setting `NSURLIsExcludedFromBackupKey`). Then update the Privacy screen and the policy.
 
 ## Local storage vs. operating-system backups (wording used in the app)
 
-- **Local storage:** Kardly's private files on this phone. Fully controlled by the app; removed by *Erase all data* or
+- **Local storage:** Foltiva's private files on this phone. Fully controlled by the app; removed by *Erase all data* or
   by uninstalling.
-- **Exported backup file:** a copy the user creates and sends somewhere. Kardly no longer controls it.
+- **Exported backup file:** a copy the user creates and sends somewhere. Foltiva no longer controls it.
 - **OS device backup (iCloud / Google):** a snapshot taken by the phone's operating system, under the user's account.
-  Kardly can't read, change or delete it.
+  Foltiva can't read, change or delete it.

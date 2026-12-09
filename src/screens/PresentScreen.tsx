@@ -40,7 +40,7 @@ export const PresentScreen = () => {
   const setRotated = useSettingsStore((s) => s.setPresentRotated);
   const [area, setArea] = useState<{ w: number; h: number } | null>(null);
 
-  useKeepScreenOn('kardly-present');
+  useKeepScreenOn('foltiva-present');
   useBrightnessBoost(true);
 
   useEffect(() => {

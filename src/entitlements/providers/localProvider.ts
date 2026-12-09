@@ -1,16 +1,21 @@
 import { settingsRepository } from '@/database/settingsRepository';
-import { NO_ENTITLEMENT, type EntitlementProvider, type EntitlementSnapshot } from '../types';
+import { PRO_LIFETIME_PRODUCT_ID } from '../plans';
+import { NO_ENTITLEMENT, type EntitlementProvider, type EntitlementSnapshot, type ProProduct } from '../types';
+
+/** Placeholder shown in development until real store prices are loaded. Change freely. */
+const TEST_PRODUCT: ProProduct = { id: PRO_LIFETIME_PRODUCT_ID, displayPrice: '$4.99', title: 'Lifetime Pro' };
 
 /**
  * Offline provider used until store billing is integrated.
  *
- * - Sells nothing (`purchasesAvailable: false`) and makes no network requests.
- * - In development builds (`__DEV__`) Pro can be simulated to test gated UI.
+ * - Makes no network requests. Release builds sell nothing (`purchasesAvailable: false`).
+ * - In development builds (`__DEV__`) "Buy" runs a simulated purchase and Pro can be
+ *   toggled, so the paywall flow can be tested in Expo Go.
  *   Release builds ignore the override, so it can never unlock Pro for real users.
  */
 export const localProvider: EntitlementProvider = {
   id: 'local',
-  purchasesAvailable: false,
+  purchasesAvailable: __DEV__,
 
   async getSnapshot(): Promise<EntitlementSnapshot> {
     if (!__DEV__) return NO_ENTITLEMENT;
@@ -25,11 +30,16 @@ export const localProvider: EntitlementProvider = {
   },
 
   async getProducts() {
-    return [];
+    return __DEV__ ? [TEST_PRODUCT] : [];
   },
 
-  async purchase() {
-    return { status: 'unavailable' };
+  async purchase(productId) {
+    if (!__DEV__) return { status: 'unavailable' };
+    // Simulated store round-trip so the loading state is visible while testing.
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await settingsRepository.set('devPro', 'true');
+    const snapshot = await this.getSnapshot();
+    return { status: 'purchased', snapshot: { ...snapshot, productId } };
   },
 
   async restore() {

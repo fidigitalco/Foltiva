@@ -2,7 +2,10 @@ import { Star } from 'lucide-react-native';
 import { memo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
+import { localeTag } from '@/i18n';
+import { useSettingsStore } from '@/store/settingsStore';
 import type { Card, CardDesign, Category } from '@/types';
+import { formatBalance } from '@/utils/balance';
 import { isLightColor, readableOn, shade, withAlpha } from '@/utils/color';
 import { initials } from '@/utils/text';
 import { AppText } from './AppText';
@@ -12,6 +15,9 @@ import { CategoryIcon } from './CategoryIcon';
 type CardLike = Pick<Card, 'name' | 'color' | 'imageUri' | 'logoUri' | 'isFavorite'> & {
   isDemo?: boolean;
   design?: CardDesign;
+  icon?: Card['icon'];
+  balance?: Card['balance'];
+  balanceUnit?: Card['balanceUnit'];
 };
 
 interface CardVisualProps {
@@ -36,6 +42,12 @@ export const CardVisual = memo(({ card, category, categoryName, size = 'tile', d
   const row = size === 'row';
   const showPhoto = !!card.imageUri && !row;
   const logo = card.logoUri ?? (row ? card.imageUri : null);
+  const language = useSettingsStore((s) => s.language);
+  const balance =
+    card.balance !== null && card.balance !== undefined && !row
+      ? formatBalance(card.balance, card.balanceUnit ?? null, localeTag(language))
+      : null;
+  const onFace = showPhoto ? '#FFFFFF' : fg;
 
   return (
     <View
@@ -62,6 +74,17 @@ export const CardVisual = memo(({ card, category, categoryName, size = 'tile', d
       <View style={styles.top}>
         {logo ? (
           <Image source={{ uri: logo }} style={[styles.logo, hero && styles.logoHero, row && styles.logoRow]} />
+        ) : card.icon ? (
+          <View
+            style={[
+              styles.monogram,
+              hero && styles.logoHero,
+              row && styles.logoRow,
+              { backgroundColor: withAlpha(showPhoto ? '#000000' : fg, showPhoto ? 0.35 : 0.14) },
+            ]}
+          >
+            <CategoryIcon name={card.icon} size={hero ? 26 : row ? 13 : 18} color={onFace} />
+          </View>
         ) : (
           <View
             style={[
@@ -95,23 +118,35 @@ export const CardVisual = memo(({ card, category, categoryName, size = 'tile', d
       </View>
 
       {row ? null : (
-        <View style={styles.bottom}>
-          <AppText
-            variant={hero ? 'title' : 'subheading'}
-            color={showPhoto ? '#FFFFFF' : fg}
-            numberOfLines={1}
-            style={showPhoto ? styles.shadowText : undefined}
-          >
-            {card.name || ' '}
-          </AppText>
-          <View style={styles.catRow}>
-            {category ? (
-              <CategoryIcon name={category.icon} size={hero ? 14 : 12} color={showPhoto ? '#FFFFFFCC' : subtle} />
-            ) : null}
-            <AppText variant="caption" color={showPhoto ? '#FFFFFFCC' : subtle} numberOfLines={1}>
-              {categoryName}
+        <View style={styles.bottomRow}>
+          <View style={[styles.bottom, styles.flex]}>
+            <AppText
+              variant={hero ? 'title' : 'subheading'}
+              color={showPhoto ? '#FFFFFF' : fg}
+              numberOfLines={1}
+              style={showPhoto ? styles.shadowText : undefined}
+            >
+              {card.name || ' '}
             </AppText>
+            <View style={styles.catRow}>
+              {category ? (
+                <CategoryIcon name={category.icon} size={hero ? 14 : 12} color={showPhoto ? '#FFFFFFCC' : subtle} />
+              ) : null}
+              <AppText variant="caption" color={showPhoto ? '#FFFFFFCC' : subtle} numberOfLines={1}>
+                {categoryName}
+              </AppText>
+            </View>
           </View>
+          {balance ? (
+            <AppText
+              variant={hero ? 'heading' : 'callout'}
+              color={onFace}
+              numberOfLines={1}
+              style={[styles.balance, showPhoto ? styles.shadowText : undefined]}
+            >
+              {balance}
+            </AppText>
+          ) : null}
         </View>
       )}
     </View>
@@ -150,7 +185,10 @@ const styles = StyleSheet.create({
   logoRow: { width: 22, height: 22, borderRadius: 6 },
   badges: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   demo: { borderWidth: 1, borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 },
+  flex: { flex: 1 },
   bottom: { gap: 2 },
+  bottomRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+  balance: { fontWeight: '700', maxWidth: '50%', fontVariant: ['tabular-nums'] },
   catRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   shadowText: { textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
 });

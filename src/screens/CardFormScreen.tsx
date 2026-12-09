@@ -1,6 +1,6 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ImagePlus, Trash2 } from 'lucide-react-native';
+import { ImagePlus, Lock, Trash2 } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BackHandler,
@@ -24,23 +24,27 @@ import { CategoryPicker } from '@/components/CategoryPicker';
 import { ColorPicker } from '@/components/ColorPicker';
 import { DesignPicker } from '@/components/DesignPicker';
 import { FormatPicker } from '@/components/FormatPicker';
+import { IconPicker } from '@/components/IconPicker';
 import { PressableScale } from '@/components/PressableScale';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { TextField } from '@/components/TextField';
 import { FORMAT_BY_ID } from '@/constants/barcodeFormats';
-import { OTHER_CATEGORY_ID } from '@/constants/categories';
-import { CARD_COLORS, DEFAULT_CARD_COLOR } from '@/constants/colors';
+import { CARD_ICONS, OTHER_CATEGORY_ID } from '@/constants/categories';
+import { ALL_CARD_COLORS, CARD_COLORS, DEFAULT_CARD_COLOR } from '@/constants/colors';
+import { canUseOption } from '@/entitlements/plans';
 import { useCard } from '@/hooks/useCard';
 import { useCategories } from '@/hooks/useCategories';
 import { useT } from '@/hooks/useT';
 import type { TranslationKey } from '@/i18n';
 import { normalizeBarcodeValue, parseFormat } from '@/services/barcodeService';
 import { haptics } from '@/services/hapticsService';
+import { useEntitlementStore } from '@/store/entitlementStore';
 import { toast } from '@/store/toastStore';
 import { CardLimitError, useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
 import { confirm } from '@/utils/confirm';
-import type { BarcodeFormat, CardDesign, CardDraft } from '@/types';
+import type { BarcodeFormat, CardDesign, CardDraft, CategoryIconName } from '@/types';
+import { amountToInput, parseAmount } from '@/utils/balance';
 import { hasValidGs1CheckDigit } from '@/utils/checksum';
 import { isHexColor } from '@/utils/color';
 
@@ -75,6 +79,7 @@ export const CardFormScreen = () => {
   const { byId, label, categories } = useCategories();
   const addCard = useWalletStore((s) => s.addCard);
   const updateCard = useWalletStore((s) => s.updateCard);
+  const isPro = useEntitlementStore((s) => s.isPro);
 
   const editing = useCard(params.id);
   const mode: Mode = editing
@@ -92,6 +97,9 @@ export const CardFormScreen = () => {
         editing?.categoryId ?? (params.categoryId && byId[params.categoryId] ? params.categoryId : OTHER_CATEGORY_ID),
       color: editing?.color ?? DEFAULT_CARD_COLOR,
       design: editing?.design ?? ('classic' as CardDesign),
+      icon: editing?.icon ?? null,
+      balance: amountToInput(editing?.balance ?? null),
+      balanceUnit: editing?.balanceUnit ?? '',
       description: editing?.description ?? '',
       notes: editing?.notes ?? '',
       imageUri: editing?.imageUri ?? params.imageUri ?? null,
@@ -109,6 +117,10 @@ export const CardFormScreen = () => {
   const [categoryId, setCategoryId] = useState(initial.categoryId);
   const [color, setColor] = useState(isHexColor(initial.color) ? initial.color : DEFAULT_CARD_COLOR);
   const [design, setDesign] = useState<CardDesign>(initial.design);
+  const [icon, setIcon] = useState<CategoryIconName | null>(initial.icon);
+  const [customHex, setCustomHex] = useState('');
+  const [balanceText, setBalanceText] = useState(initial.balance);
+  const [balanceUnit, setBalanceUnit] = useState(initial.balanceUnit);
   const [description, setDescription] = useState(initial.description);
   const [notes, setNotes] = useState(initial.notes);
   const [imageUri, setImageUri] = useState<string | null>(initial.imageUri);
@@ -145,6 +157,15 @@ export const CardFormScreen = () => {
 
   const validation = useMemo(() => (hasCode ? normalizeBarcodeValue(format, code) : null), [hasCode, format, code]);
   const nameError = submitted && !name.trim() ? t('form.nameRequired') : null;
+  const balanceValue = balanceText.trim() ? parseAmount(balanceText) : null;
+  const balanceError = balanceText.trim() && balanceValue === null ? t('form.balanceInvalid') : null;
+  const customHexNormalized = customHex.trim().startsWith('#') ? customHex.trim() : `#${customHex.trim()}`;
+  const customHexError = customHex.trim() && !isHexColor(customHexNormalized) ? t('form.customColorInvalid') : null;
+  const openPro = () => router.push('/pro');
+  // The card's current color is shown first when it isn't one of the palette swatches (e.g. a custom hex).
+  const palette = ALL_CARD_COLORS.some((c) => c.toLowerCase() === color.toLowerCase())
+    ? ALL_CARD_COLORS
+    : [color, ...ALL_CARD_COLORS];
   const codeError =
     validation && !validation.ok && (submitted || code.trim().length > 0)
       ? t(validation.errorKey as TranslationKey, validation.params)
@@ -158,6 +179,9 @@ export const CardFormScreen = () => {
     categoryId !== initial.categoryId ||
     color !== initial.color ||
     design !== initial.design ||
+    icon !== initial.icon ||
+    balanceText !== initial.balance ||
+    balanceUnit !== initial.balanceUnit ||
     description !== initial.description ||
     notes !== initial.notes ||
     imageUri !== initial.imageUri ||
@@ -209,7 +233,7 @@ export const CardFormScreen = () => {
 
   const save = async () => {
     setSubmitted(true);
-    if (!name.trim() || (validation && !validation.ok)) {
+    if (!name.trim() || (validation && !validation.ok) || balanceError) {
       haptics.error();
       return;
     }
@@ -220,6 +244,9 @@ export const CardFormScreen = () => {
       categoryId,
       color,
       design,
+      icon,
+      balance: balanceValue,
+      balanceUnit: balanceUnit.trim() || null,
       imageUri,
       logoUri,
       description,
@@ -288,7 +315,17 @@ export const CardFormScreen = () => {
           {/* Live preview */}
           <View style={styles.preview}>
             <CardVisual
-              card={{ name: name.trim() || t('form.name'), color, design, imageUri, logoUri, isFavorite: false }}
+              card={{
+                name: name.trim() || t('form.name'),
+                color,
+                design,
+                icon,
+                balance: balanceValue,
+                balanceUnit: balanceUnit.trim() || null,
+                imageUri,
+                logoUri,
+                isFavorite: false,
+              }}
               category={category}
               categoryName={label(category)}
               size="hero"
@@ -389,7 +426,13 @@ export const CardFormScreen = () => {
           </Animated.View>
 
           <Section title={t('form.color')}>
-            <ColorPicker colors={CARD_COLORS} value={color} onChange={setColor} />
+            <ColorPicker
+              colors={palette}
+              value={color}
+              onChange={setColor}
+              isLocked={(c) => !canUseOption(c, CARD_COLORS as readonly string[], isPro, initial.color)}
+              onLocked={openPro}
+            />
           </Section>
 
           <Section title={t('form.design')}>
@@ -400,6 +443,71 @@ export const CardFormScreen = () => {
               onChange={setDesign}
               onLocked={() => router.push('/pro')}
             />
+          </Section>
+
+          <Section title={t('form.appearance')} pro={!isPro}>
+            <AppText variant="caption" color="textTertiary">
+              {t('form.cardIcon')}
+            </AppText>
+            <IconPicker
+              icons={CARD_ICONS}
+              value={icon}
+              onChange={setIcon}
+              color={colors.accent}
+              allowNone
+              noneLabel={t('form.cardIcon.none')}
+              isLocked={(i) => !canUseOption(i, [], isPro, initial.icon)}
+              onLocked={openPro}
+            />
+            {isPro ? (
+              <TextField
+                label={t('form.customColor')}
+                value={customHex}
+                onChangeText={(v) => {
+                  setCustomHex(v);
+                  const hex = v.trim().startsWith('#') ? v.trim() : `#${v.trim()}`;
+                  if (/^#[0-9a-f]{6}$/i.test(hex)) setColor(hex.toUpperCase());
+                }}
+                placeholder="#1E90FF"
+                hint={t('form.customColorHint')}
+                error={customHexError}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                maxLength={7}
+                mono
+              />
+            ) : (
+              <ProRow label={t('form.customColor')} onPress={openPro} />
+            )}
+          </Section>
+
+          <Section title={t('form.balance')} pro={!isPro}>
+            {isPro ? (
+              <View style={styles.balanceRow}>
+                <View style={styles.balanceAmount}>
+                  <TextField
+                    label={t('form.balanceAmount')}
+                    value={balanceText}
+                    onChangeText={setBalanceText}
+                    placeholder="0"
+                    error={balanceError}
+                    keyboardType="decimal-pad"
+                    maxLength={16}
+                  />
+                </View>
+                <View style={styles.flex}>
+                  <TextField
+                    label={t('form.balanceUnit')}
+                    value={balanceUnit}
+                    onChangeText={setBalanceUnit}
+                    placeholder={t('form.balanceUnitPlaceholder')}
+                    maxLength={16}
+                  />
+                </View>
+              </View>
+            ) : (
+              <ProRow label={t('balance.track')} onPress={openPro} />
+            )}
           </Section>
 
           <Section title={t('form.image')} optional={t('common.optional')}>
@@ -445,12 +553,56 @@ export const CardFormScreen = () => {
   );
 };
 
-const Section = ({ title, optional, children }: { title: string; optional?: string; children: React.ReactNode }) => (
+const ProTag = () => {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.proTag, { backgroundColor: colors.accentSoft }]}>
+      <AppText variant="micro" color="accent">
+        PRO
+      </AppText>
+    </View>
+  );
+};
+
+/** A locked row that opens the Pro screen. */
+const ProRow = ({ label, onPress }: { label: string; onPress: () => void }) => {
+  const { colors, radius } = useTheme();
+  return (
+    <PressableScale
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}, Pro`}
+      style={[styles.proRow, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.md }]}
+    >
+      <Lock size={16} color={colors.textSecondary} />
+      <AppText variant="body" color="textSecondary" style={styles.flex}>
+        {label}
+      </AppText>
+      <ProTag />
+    </PressableScale>
+  );
+};
+
+const Section = ({
+  title,
+  optional,
+  pro,
+  children,
+}: {
+  title: string;
+  optional?: string;
+  /** Shows a PRO tag next to the title. */
+  pro?: boolean;
+  children: React.ReactNode;
+}) => (
   <View style={styles.section}>
     <View style={styles.sectionHead}>
-      <AppText variant="caption" color="textSecondary">
-        {title}
-      </AppText>
+      <View style={styles.sectionTitle}>
+        <AppText variant="caption" color="textSecondary">
+          {title}
+        </AppText>
+        {pro ? <ProTag /> : null}
+      </View>
       {optional ? (
         <AppText variant="caption" color="textTertiary">
           {optional}
@@ -524,6 +676,18 @@ const styles = StyleSheet.create({
   detected: { paddingHorizontal: 12, paddingVertical: 8, alignSelf: 'flex-start' },
   section: { gap: 8 },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between' },
+  sectionTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  proTag: { borderRadius: 4, paddingHorizontal: 4, paddingVertical: 1 },
+  proRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    height: 48,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  balanceRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  balanceAmount: { flex: 1.3 },
   codeCard: { padding: 16, gap: 14, borderWidth: StyleSheet.hairlineWidth },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   codeFields: { gap: 16 },

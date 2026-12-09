@@ -1,9 +1,9 @@
-# Kardly — App Store & Google Play privacy readiness
+# Foltiva — App Store & Google Play privacy readiness
 
 This document is the evidence behind every privacy statement in the app (`Settings → Privacy`) and in
 `docs/PRIVACY_POLICY.md`. **Re-run the audit below for every release.** Do not answer store questionnaires from memory.
 
-## 1. Network audit (December 2026, Kardly 1.0.0)
+## 1. Network audit (December 2026, Foltiva 1.0.0)
 
 | Check | Method | Result |
 | --- | --- | --- |
@@ -16,14 +16,14 @@ This document is the evidence behind every privacy statement in the app (`Settin
 
 **ML Kit note (Android only).** `expo-camera` bundles `com.google.mlkit:barcode-scanning` and
 `com.google.android.gms:play-services-code-scanner`. Google documents that ML Kit APIs may contact Google servers for
-updates and send **usage and performance metrics** to Google. Kardly never passes card data to ML Kit beyond the
+updates and send **usage and performance metrics** to Google. Foltiva never passes card data to ML Kit beyond the
 on-device camera frames it decodes. **Consequence:** on Google Play, do not answer "No data collected" until you have
 checked Google's current *ML Kit data disclosure* guidance for the Data safety form. On iOS this note does not apply.
 
 Notes:
 - `android.permission.INTERNET` is still declared by React Native/Expo modules. Its presence does not mean the app makes
   requests: the audit above shows the app's own code makes none.
-- `expo-file-system` links OkHttp for download APIs that Kardly never calls.
+- `expo-file-system` links OkHttp for download APIs that Foltiva never calls.
 - Development builds connect to the Metro bundler. That applies only to debug builds, never to store builds.
 
 ## 2. Data inventory
@@ -38,7 +38,7 @@ Notes:
 | Picked photo for code detection | Temporary picker copy | No | Persisted only if kept as artwork |
 | Exported backup JSON | Temp cache file, deleted after sharing and swept at launch | Only where the user sends it | **Unencrypted**; the user is warned before export |
 | Purchase / entitlement | Not collected today | n/a | Store billing not implemented yet. See `docs/MONETIZATION.md` |
-| Identifiers, location, contacts, usage analytics, diagnostics | **Not collected by Kardly** | n/a | |
+| Identifiers, location, contacts, usage analytics, diagnostics | **Not collected by Foltiva** | n/a | |
 
 ## 3. Apple App Store: App Privacy ("nutrition label")
 
@@ -48,7 +48,7 @@ Based on the audit above, for the current build:
 - **Data Linked to You:** None.
 - **Data Not Linked to You:** None collected by the developer.
 - Suggested answer: **"Data Not Collected"**. Apple defines "collect" as transmitting data off the device in a way that
-  lets you or third-party partners access it beyond real-time servicing. Kardly's iOS build transmits nothing.
+  lets you or third-party partners access it beyond real-time servicing. Foltiva's iOS build transmits nothing.
 - **Re-evaluate before release** if any SDK is added (especially purchases/RevenueCat, crash reporting or analytics).
 
 **Privacy manifest.** `app.json → expo.ios.privacyManifests` declares `NSPrivacyTracking: false`, no tracking domains, no
@@ -64,7 +64,7 @@ reason.
 | Question | Answer for the current build |
 | --- | --- |
 | Does your app collect or share any of the required user data types? | **Developer:** no. **SDK:** ML Kit (see note). Check Google's ML Kit data-disclosure page and declare what it lists (typically app performance / diagnostics data, collected by Google) |
-| Is all user data encrypted in transit? | No user data is transmitted by Kardly. If declaring ML Kit data, Google transmits it over HTTPS |
+| Is all user data encrypted in transit? | No user data is transmitted by Foltiva. If declaring ML Kit data, Google transmits it over HTTPS |
 | Do you provide a way for users to request that their data is deleted? | Yes: in-app **Settings → Erase all data**. Uninstalling also deletes everything |
 | Account creation | None |
 | Ads | **No ads** |
@@ -81,11 +81,11 @@ policy URL** (host `docs/PRIVACY_POLICY.md`).
 | Android | `CAMERA` | Scan barcodes / QR codes | First time the scanner opens | Same as iOS |
 | Android | `READ/WRITE_EXTERNAL_STORAGE` (maxSdk 32) | Legacy photo picking on Android ≤ 12 | System picker | — |
 | Android | `VIBRATE` | Haptic feedback (toggle in Settings) | Normal permission, no prompt | — |
-| Android | `INTERNET` | Declared by RN/Expo; not used by Kardly | — | — |
+| Android | `INTERNET` | Declared by RN/Expo; not used by Foltiva | — | — |
 
 **Explicitly blocked** (`app.json → android.blockedPermissions`): `RECORD_AUDIO`, `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`,
 `READ_MEDIA_AUDIO`, `READ_MEDIA_VISUAL_USER_SELECTED`, `ACCESS_MEDIA_LOCATION`, `SYSTEM_ALERT_WINDOW`, `WRITE_SETTINGS`
-(Kardly only changes brightness for its own window, which needs no permission). No microphone or location permission
+(Foltiva only changes brightness for its own window, which needs no permission). No microphone or location permission
 is ever requested.
 
 > Fixed during this audit: the image-picker plugin had `cameraPermission: false`. That makes Expo add
@@ -94,9 +94,9 @@ is ever requested.
 
 **Permission strings (shipped):**
 
-- Camera: *"Kardly uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on
+- Camera: *"Foltiva uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on
   your device; nothing is recorded or uploaded."*
-- Photos: *"Kardly reads only the photo you choose, to find a card's barcode or use it as card artwork. Photos stay on your
+- Photos: *"Foltiva reads only the photo you choose, to find a card's barcode or use it as card artwork. Photos stay on your
   device."*
 
 ## 6. Data export and deletion behavior

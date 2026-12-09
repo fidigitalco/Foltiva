@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
+import { BalancePanel } from '@/components/BalancePanel';
 import { BarcodeView } from '@/components/BarcodeView';
 import { Button } from '@/components/Button';
 import { CardVisual } from '@/components/CardVisual';
@@ -188,6 +189,8 @@ export const CardDetailScreen = () => {
             </View>
           </View>
         )}
+
+        <BalancePanel card={card} />
 
         <ListGroup title={t('card.details')}>
           <ListRow title={t('form.category')} value={label(category)} chevron={false} />

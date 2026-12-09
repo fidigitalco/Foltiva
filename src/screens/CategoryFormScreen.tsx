@@ -7,13 +7,15 @@ import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { ColorPicker } from '@/components/ColorPicker';
-import { PressableScale } from '@/components/PressableScale';
+import { IconPicker } from '@/components/IconPicker';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { TextField } from '@/components/TextField';
-import { CATEGORY_COLORS, CUSTOM_CATEGORY_ICONS } from '@/constants/categories';
+import { CATEGORY_COLORS, CUSTOM_CATEGORY_ICONS, PRO_CATEGORY_COLORS, PRO_ICONS } from '@/constants/categories';
+import { canUseOption } from '@/entitlements/plans';
 import { useCategories } from '@/hooks/useCategories';
 import { useT } from '@/hooks/useT';
 import { haptics } from '@/services/hapticsService';
+import { useEntitlementStore } from '@/store/entitlementStore';
 import { toast } from '@/store/toastStore';
 import { useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -30,6 +32,14 @@ export const CategoryFormScreen = () => {
   const { categories, byId, label } = useCategories();
   const saveCategory = useWalletStore((s) => s.saveCategory);
   const existing = id ? byId[id] : undefined;
+  const isPro = useEntitlementStore((s) => s.isPro);
+  const openPro = () => router.push('/pro');
+  const allIcons = [...CUSTOM_CATEGORY_ICONS, ...PRO_ICONS];
+  const baseColors: readonly string[] = [...CATEGORY_COLORS, ...PRO_CATEGORY_COLORS];
+  const initialColor = existing?.color ?? CATEGORY_COLORS[0];
+  const allColors = baseColors.some((c) => c.toLowerCase() === initialColor.toLowerCase())
+    ? baseColors
+    : [initialColor, ...baseColors];
 
   const [name, setName] = useState(existing?.name ?? '');
   const [icon, setIcon] = useState<CategoryIconName>(existing?.icon ?? 'tag');
@@ -99,41 +109,27 @@ export const CategoryFormScreen = () => {
             <AppText variant="caption" color="textSecondary">
               {t('categories.icon')}
             </AppText>
-            <View style={styles.icons}>
-              {CUSTOM_CATEGORY_ICONS.map((name) => {
-                const selected = name === icon;
-                return (
-                  <PressableScale
-                    key={name}
-                    scaleTo={0.9}
-                    onPress={() => {
-                      haptics.selection();
-                      setIcon(name);
-                    }}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected }}
-                    accessibilityLabel={name}
-                    style={[
-                      styles.iconCell,
-                      {
-                        borderRadius: radius.md,
-                        backgroundColor: selected ? withAlpha(color, 0.18) : colors.surface,
-                        borderColor: selected ? color : colors.border,
-                      },
-                    ]}
-                  >
-                    <CategoryIcon name={name} size={22} color={selected ? color : colors.textSecondary} />
-                  </PressableScale>
-                );
-              })}
-            </View>
+            <IconPicker
+              icons={allIcons}
+              value={icon}
+              onChange={setIcon}
+              color={color}
+              isLocked={(i) => !canUseOption(i, CUSTOM_CATEGORY_ICONS, isPro, existing?.icon)}
+              onLocked={openPro}
+            />
           </View>
 
           <View style={styles.section}>
             <AppText variant="caption" color="textSecondary">
               {t('categories.color')}
             </AppText>
-            <ColorPicker colors={CATEGORY_COLORS} value={color} onChange={setColor} />
+            <ColorPicker
+              colors={allColors}
+              value={color}
+              onChange={setColor}
+              isLocked={(c) => !canUseOption(c, CATEGORY_COLORS as readonly string[], isPro, existing?.color)}
+              onLocked={openPro}
+            />
           </View>
 
           <Button label={t('common.save')} onPress={save} loading={saving} />
@@ -149,6 +145,4 @@ const styles = StyleSheet.create({
   previewWrap: { alignItems: 'center', gap: 12, paddingVertical: 8 },
   preview: { width: 76, height: 76, alignItems: 'center', justifyContent: 'center' },
   section: { gap: 10 },
-  icons: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  iconCell: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
 });
