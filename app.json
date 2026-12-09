@@ -55,7 +55,8 @@
             ]
           }
         ]
-      }
+      },
+      "appleTeamId": "487J3W7W6Q"
     },
     "android": {
       "package": "app.foltiva.wallet",
