@@ -68,6 +68,12 @@ npm run test:unit
   **Erase all data**, Privacy, About, version.
 - **Card designs** — Classic (free) plus Gradient, Aurora and Carbon (Pro), drawn as vectors with no bundled images.
 
+## Feedback
+
+Settings → *Send feedback*: Idea / Problem / I like it, one-tap topic chips for features not built yet, optional text.
+It opens the user's own mail app (no server); card and receipt data are never included. After real use (3 checkout
+openings over 3+ days) the wallet asks once "Is Foltiva useful?": 👍 → native store rating sheet, 👎 → feedback form.
+
 ## Privacy & monetization
 
 Foltiva is local-first: no account, no backend, no analytics/ads/tracking SDKs, no network requests from app code
@@ -78,7 +84,7 @@ Foltiva is local-first: no account, no backend, no analytics/ads/tracking SDKs, 
   safety, permissions, export/deletion behavior, release checklist. **Android note:** `expo-camera` bundles Google ML
   Kit, which may send usage/performance metrics to Google, so don't claim "no data collected" on Play without checking.
 - [`docs/DATA_SECURITY.md`](docs/DATA_SECURITY.md): storage protections, SQLCipher evaluation, local storage vs. OS backups.
-- [`docs/MONETIZATION.md`](docs/MONETIZATION.md): Free (7 cards) vs Lifetime Pro, the never-lock-out policy,
+- [`docs/MONETIZATION.md`](docs/MONETIZATION.md): Free (10 cards) vs Lifetime Pro, the never-lock-out policy,
   the `EntitlementProvider` abstraction and the RevenueCat vs StoreKit/Play Billing trade-offs. No payments are implemented.
 
 ## Barcodes are real

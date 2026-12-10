@@ -19,22 +19,22 @@ const cards = (user: number, demo = 0) => [
   ...Array.from({ length: demo }, () => ({ isDemo: true })),
 ];
 
-test('free limit is 7 user cards', () => {
-  assert.equal(FREE_CARD_LIMIT, 7);
-  assert.equal(cardLimitFor(false), 7);
+test('free limit is 10 user cards', () => {
+  assert.equal(FREE_CARD_LIMIT, 10);
+  assert.equal(cardLimitFor(false), 10);
   assert.equal(cardLimitFor(true), null);
 });
 
 test('demo cards never count toward the limit', () => {
   assert.equal(countLimitedCards(cards(3, 6)), 3);
-  assert.equal(canAddCard(countLimitedCards(cards(6, 6)), false), true);
+  assert.equal(canAddCard(countLimitedCards(cards(9, 6)), false), true);
 });
 
 test('free users can add up to the limit, not beyond', () => {
   assert.equal(canAddCard(0, false), true);
-  assert.equal(canAddCard(6, false), true);
-  assert.equal(canAddCard(7, false), false);
-  assert.equal(remainingSlots(5, false), 2);
+  assert.equal(canAddCard(9, false), true);
+  assert.equal(canAddCard(10, false), false);
+  assert.equal(remainingSlots(8, false), 2);
   assert.equal(remainingSlots(25, false), 0);
 });
 

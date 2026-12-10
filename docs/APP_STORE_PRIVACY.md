@@ -37,6 +37,8 @@ Notes:
 | Camera frames | Memory only, while the scanner is open | No (iOS). Android: decoded by on-device ML Kit; see note | Never written to disk |
 | Picked photo for code detection | Temporary picker copy | No | Persisted only if kept as artwork |
 | Exported backup JSON | Temp cache file, deleted after sharing and swept at launch | Only where the user sends it | **Unencrypted**; the user is warned before export |
+| Feedback message | Not stored by the app; composed in the user's mail app (`mailto:`) | Only if the user presses Send in their mail app | Typed text, chosen topics, optional app version / OS / language. Never card or receipt data |
+| Feedback-prompt counters (present count, first launch, answered/dismissed) | SQLite `settings` | No | Decide when to ask "Is Foltiva useful?" |
 | Purchase / entitlement | Not collected today | n/a | Store billing not implemented yet. See `docs/MONETIZATION.md` |
 | Identifiers, location, contacts, usage analytics, diagnostics | **Not collected by Foltiva** | n/a | |
 
@@ -49,6 +51,10 @@ Based on the audit above, for the current build:
 - **Data Not Linked to You:** None collected by the developer.
 - Suggested answer: **"Data Not Collected"**. Apple defines "collect" as transmitting data off the device in a way that
   lets you or third-party partners access it beyond real-time servicing. Foltiva's iOS build transmits nothing.
+- **Feedback e-mail:** sent from the user's own mail app, outside Foltiva, only when they choose to. To be
+  conservative, declare **Contact Info → Email Address** (purpose: *App Functionality / Customer Support*, not linked to
+  tracking).
+- `expo-store-review` only asks the OS to show its native rating sheet. The app sends nothing.
 - **Re-evaluate before release** if any SDK is added (especially purchases/RevenueCat, crash reporting or analytics).
 
 **Privacy manifest.** `app.json → expo.ios.privacyManifests` declares `NSPrivacyTracking: false`, no tracking domains, no

@@ -14,6 +14,7 @@ import type { BalanceEntry, Card, CardDraft, Category } from '@/types';
 import { findCardWithCode } from '@/utils/duplicates';
 import { createId } from '@/utils/id';
 import { useEntitlementStore } from './entitlementStore';
+import { useFeedbackStore } from './feedbackStore';
 import { useReceiptStore } from './receiptStore';
 import { useSettingsStore } from './settingsStore';
 
@@ -102,6 +103,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
       clearTemporaryBackups();
       const settings = await settingsRepository.getAll();
       useSettingsStore.getState().hydrate(settings);
+      useFeedbackStore.getState().hydrate(settings);
       await useEntitlementStore.getState().init();
       if (settings.demoSeeded !== 'true') {
         await cardRepository.upsertMany(buildDemoCards(Date.now()));
@@ -273,6 +275,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     clearTemporaryBackups();
     await compactDatabase().catch(() => undefined);
     useSettingsStore.getState().hydrate({ demoSeeded: 'true' });
+    useFeedbackStore.getState().hydrate({});
     const categories = await categoryRepository.getAll();
     set({ cards: [], categories, balanceHistory: [] });
   },

@@ -9,6 +9,7 @@ import { AppText } from '@/components/AppText';
 import { CardTile } from '@/components/CardTile';
 import { Chip } from '@/components/Chip';
 import { EmptyState } from '@/components/EmptyState';
+import { FeedbackPrompt } from '@/components/FeedbackPrompt';
 import { BrandLockup } from '@/components/AppLogo';
 import { PressableScale } from '@/components/PressableScale';
 import { SearchBar } from '@/components/SearchBar';
@@ -153,6 +154,7 @@ export const WalletScreen = () => {
         </View>
 
         <View style={styles.body}>
+          {!filtering ? <FeedbackPrompt /> : null}
           {hasDemo && !filtering ? (
             <Animated.View
               entering={FadeIn}

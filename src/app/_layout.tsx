@@ -62,6 +62,7 @@ const RootNavigator = () => {
           <Stack.Screen name="categories/form" options={{ presentation: 'modal' }} />
           <Stack.Screen name="settings/privacy" />
           <Stack.Screen name="settings/about" />
+          <Stack.Screen name="settings/feedback" />
           <Stack.Screen name="pro" options={{ presentation: 'modal' }} />
           <Stack.Screen name="receipt/scan" options={{ presentation: 'modal' }} />
           <Stack.Screen name="receipt/manual" options={{ presentation: 'modal' }} />

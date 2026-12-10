@@ -8,7 +8,7 @@
  * Existing cards are never hidden, locked, deleted or made read-only — including after a downgrade.
  */
 
-export const FREE_CARD_LIMIT = 7;
+export const FREE_CARD_LIMIT = 10;
 
 /** Store product identifier for the one-time "Lifetime Pro" purchase (configure the same id in App Store Connect / Play Console). */
 export const PRO_LIFETIME_PRODUCT_ID = 'com.fidigitalco.foltiva.pro';

@@ -7,7 +7,7 @@ development builds run a simulated purchase (`localProvider`) with a placeholder
 
 | | Free | Pro (one-time, lifetime) — **$4.99** |
 | --- | --- | --- |
-| Cards | Up to **7** (demo cards don't count) | Unlimited |
+| Cards | Up to **10** (demo cards don't count) | Unlimited |
 | Barcode & QR scanning, photo import, manual and code-less cards, search, categories | ✓ | ✓ |
 | Offline, local backup export/import | ✓ | ✓ |
 | Card designs | Classic | Classic + Gradient, Aurora, Carbon |
@@ -26,7 +26,7 @@ Rules live in one dependency-free module, `src/entitlements/plans.ts`, which is 
 Limits only gate **creating** new cards and **choosing** premium options. With or without Pro, a user can always
 **view, present, edit, favorite, export, import and delete** every card they have.
 
-- Free user above 7 cards (after a downgrade, refund or restore): every card stays. *Add card* shows "Free card limit
+- Free user above 10 cards (after a downgrade, refund or restore): every card stays. *Add card* shows "Free card limit
   reached" with a link to Pro.
 - A card saved with a Pro design keeps rendering that design. In the editor, that design stays selectable for that
   card; other Pro designs show a lock.
@@ -72,7 +72,7 @@ Either option needs a development build (native code). It does not run in Expo G
 
 ## Paywall UX (implemented)
 
-- `Settings → Foltiva Pro`: shows "x of 7 free cards used" or "Active".
+- `Settings → Foltiva Pro`: shows "x of 10 free cards used" or "Active".
 - `/pro` modal: features (planned ones marked *Coming soon*), Free-forever list, never-locked promise, disabled
   "Lifetime Pro — coming soon" button, Restore purchases.
 - Locked design tap, the limit banner and the store guard all route to `/pro`.

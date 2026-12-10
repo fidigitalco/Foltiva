@@ -15,6 +15,7 @@ import { useKeepScreenOn } from '@/hooks/useKeepScreenOn';
 import { useT } from '@/hooks/useT';
 import { haptics } from '@/services/hapticsService';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useFeedbackStore } from '@/store/feedbackStore';
 import { useWalletStore } from '@/store/walletStore';
 
 const H_PAD = 16;
@@ -44,7 +45,10 @@ export const PresentScreen = () => {
   useBrightnessBoost(true);
 
   useEffect(() => {
-    if (card) markUsed(card.id);
+    if (card) {
+      markUsed(card.id);
+      useFeedbackStore.getState().recordPresent();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card?.id]);
 

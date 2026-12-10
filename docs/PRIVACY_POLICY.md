@@ -70,27 +70,39 @@ them in your phone's settings.
 Because we hold no personal data about you, we cannot look up, export or delete data on our side: everything is under
 your control on your device.
 
-## 7. Future in-app purchase (Foltiva Pro)
+## 7. Feedback and ratings
+
+- **Feedback.** *Settings → Send feedback* opens **your own e-mail app** with a pre-written message to the developer's
+  feedback address shown in the app. Nothing is sent until you press Send in your mail app, and you can read and edit
+  everything first. The message contains only what you typed and the topics you selected, plus, if you leave the option
+  on, the app version, operating-system version and app language. **Card and receipt data are never included.** If you
+  send it, we receive your e-mail address and message. We use them only to read your feedback and reply, and we delete
+  them on request.
+- **Ratings.** Foltiva may ask "Is Foltiva useful to you?" once, after you have used it for a while. Tapping *Yes* shows
+  Apple's or Google's own rating sheet. Your rating is handled by the store. The counters that decide when to ask (how
+  many times you opened checkout mode, first-launch date) are stored only on your device.
+
+## 8. Future in-app purchase (Foltiva Pro)
 
 Foltiva may later offer an optional one-time "Foltiva Pro" purchase. Purchases would be processed by Apple (App Store) or
 Google (Google Play) under their terms. We would not receive your payment details. **Before Pro launches, this policy will
 be updated** to describe exactly which purchase information is processed, and by whom (for example the store, or a
 purchase-validation service if one is used).
 
-## 8. Children
+## 9. Children
 
 Foltiva is not directed at children and does not knowingly collect personal information from anyone.
 
-## 9. Security
+## 10. Security
 
 Your data is protected by your device's built-in encryption and the app's private storage sandbox. Deleted records are
 overwritten in the database (SQLite `secure_delete`). Protect your phone with a passcode, and store exported backup files
 safely.
 
-## 10. Changes
+## 11. Changes
 
 If this policy changes, we will update the date above and describe the change in the app's release notes.
 
-## 11. Contact
+## 12. Contact
 
 **[Developer / company name]** · **[contact e-mail]** · **[postal address if required in your jurisdiction]**

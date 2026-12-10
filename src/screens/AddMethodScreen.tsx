@@ -92,7 +92,7 @@ export const AddMethodScreen = () => {
             </AppText>
             <Button label={t('pro.seePro')} size="md" onPress={() => router.push('/pro')} />
           </View>
-        ) : left !== null && left <= 5 ? (
+        ) : left !== null && left <= 3 ? (
           <AppText variant="caption" color="textSecondary">
             {t('pro.nearLimit', { left, limit: FREE_CARD_LIMIT })}
           </AppText>

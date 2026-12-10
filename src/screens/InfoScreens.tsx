@@ -6,6 +6,7 @@ import {
   FileJson,
   HandCoins,
   Images,
+  MessageSquareHeart,
   ScanLine,
   ShieldCheck,
   Smartphone,
@@ -106,6 +107,7 @@ export const PrivacyScreen = () => {
   ];
   const control: PointDef[] = [
     [Trash2, 'privacy.control' as TranslationKey],
+    [MessageSquareHeart, 'privacy.feedback' as TranslationKey],
     ...(Platform.OS === 'ios' ? [] : ([[ScanLine, 'privacy.android' as TranslationKey]] as PointDef[])),
   ];
 

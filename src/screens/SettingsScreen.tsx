@@ -5,6 +5,7 @@ import {
   Download,
   FolderCog,
   Info,
+  MessageSquareHeart,
   Shield,
   Sparkles,
   Trash2,
@@ -160,6 +161,12 @@ export const SettingsScreen = () => {
             title={t('settings.pro')}
             subtitle={isPro ? t('settings.pro.active') : t('settings.pro.free', { used, limit: FREE_CARD_LIMIT })}
             onPress={() => router.push('/pro')}
+          />
+          <ListRow
+            icon={MessageSquareHeart}
+            title={t('settings.feedback')}
+            subtitle={t('settings.feedbackBody')}
+            onPress={() => router.push('/settings/feedback')}
           />
         </ListGroup>
 
