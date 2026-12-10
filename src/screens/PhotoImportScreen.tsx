@@ -13,7 +13,7 @@ import { DEFAULT_CARD_COLOR } from '@/constants/colors';
 import { useT } from '@/hooks/useT';
 import { normalizeBarcodeValue } from '@/services/barcodeService';
 import { haptics } from '@/services/hapticsService';
-import { analyzeCardImage, imageScanSupportsLinear } from '@/services/scanService';
+import { analyzeCardImage, imageScanSupportsLinear, numberOnlyFormParams } from '@/services/scanService';
 import { toast } from '@/store/toastStore';
 import { CardLimitError, DuplicateCardError, useWalletStore } from '@/store/walletStore';
 import { findCardWithCode } from '@/utils/duplicates';
@@ -51,6 +51,13 @@ export const PhotoImportScreen = () => {
     setPhase('detecting');
 
     const analysis = await analyzeCardImage(asset.uri).catch(() => null);
+    // No barcode, but a printed number: let the user check it in the form and save it as a number-only card.
+    if (analysis && !analysis.code && analysis.printedNumber) {
+      haptics.light();
+      setPhase('idle');
+      router.replace({ pathname: '/add/form', params: numberOnlyFormParams(analysis) });
+      return;
+    }
     if (!analysis?.code) {
       haptics.warning();
       setPhase('notFound');

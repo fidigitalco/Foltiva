@@ -231,7 +231,40 @@ export const matchBrand = (lines: readonly TextLine[]): Brand | null => {
 
 /** Word stems that hint at a category, in the languages the app supports. */
 const CATEGORY_KEYWORDS: readonly [CategoryKey, readonly string[]][] = [
-  ['pharmacy', ['aptek', 'pharma', 'eczane', 'аптек', 'apothek', 'farmac', 'pharmac', 'аптеч']],
+  [
+    'pharmacy',
+    [
+      'aptek',
+      'pharma',
+      'eczane',
+      'аптек',
+      'apothek',
+      'farmac',
+      'pharmac',
+      'аптеч',
+      // Clinics and health: discount cards from clinics, dentists, labs and opticians.
+      'klinik',
+      'clinic',
+      'клиник',
+      'dental',
+      'dent',
+      'stomat',
+      'стомат',
+      'tibb',
+      'medic',
+      'медиц',
+      'saglam',
+      'health',
+      'hospital',
+      'xestexana',
+      'hastane',
+      'laborator',
+      'лаборатор',
+      'optik',
+      'optic',
+      'оптик',
+    ],
+  ],
   ['supermarket', ['supermarket', 'market', 'маркет', 'супермаркет', 'hypermarket', 'grocery', 'gida', 'продукт']],
   [
     'food',
@@ -323,4 +356,12 @@ export const recognizeCard = (
     name: guessCardName(lines, codes) ?? guessCardName(allLines, codes),
     categoryKey: guessCategoryKey(lines) ?? guessCategoryKey(allLines),
   };
+};
+
+/** Category for a card typed by hand, from its name alone: a known brand first, then keywords. */
+export const guessCategoryFromName = (name: string): CategoryKey | null => {
+  const text = name.trim();
+  if (text.length < 2) return null;
+  const line: TextLine = { text, confidence: 1, height: 0.1, top: 0 };
+  return matchBrand([line])?.category ?? guessCategoryKey([line]);
 };

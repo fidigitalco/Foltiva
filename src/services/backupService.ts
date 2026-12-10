@@ -141,7 +141,7 @@ export const parseBackup = (text: string): ParsedBackup => {
       id,
       name: name.slice(0, 60),
       barcodeFormat: value ? format : null,
-      barcodeValue: format ? value : null,
+      barcodeValue: value,
       categoryId: str(c.categoryId) ?? 'cat_other',
       color: isHexColor(c.color) ? c.color : '#10B981',
       design: isCardDesign(c.design) ? c.design : DEFAULT_CARD_DESIGN,

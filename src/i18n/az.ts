@@ -231,7 +231,7 @@ export const az: Dictionary = {
   'cat.food': 'Yemək və qəhvə',
   'cat.fashion': 'Moda',
   'cat.beauty': 'Gözəllik',
-  'cat.pharmacy': 'Aptek',
+  'cat.pharmacy': 'Aptek və sağlamlıq',
   'cat.fitness': 'Fitnes',
   'cat.travel': 'Səyahət',
   'cat.entertainment': 'Əyləncə',
@@ -413,6 +413,28 @@ export const az: Dictionary = {
   'privacy.feedback.body':
     '“Fikir bildir” poçt tətbiqinizi hazır mesajla açır. Siz “Göndər” basmayınca heç nə getmir, kartlarınız və çekləriniz heç vaxt əlavə olunmur.',
 
+  'card.share': 'Kartı paylaş',
+  'card.shareText': '{name} kartı: {number}\nFoltiva-ya əlavə et: {link}',
+  'card.shareFailed': 'Kartı paylaşmaq alınmadı',
+  'number.only': 'Yalnız nömrə (barkodsuz)',
+  'number.onlyHint': 'Üzərində yalnız nömrə olan kartlar üçün: kassada böyük göstərilir, kassir yazır.',
+  'number.label': 'Kart nömrəsi',
+  'number.fieldHint': 'Kartın üzərindəki nömrə',
+  'number.readFromPhoto': 'Nömrə şəkildən oxundu: saxlamazdan əvvəl yoxlayın',
+  'number.presentHint': 'Bu nömrəni kassirə göstərin',
+  'number.scanButton': 'Barkod yoxdur? Nömrəni oxu',
+  'number.notFound':
+    'Kart nömrəsi tapılmadı. Kartın arxasında kiçik barkod olub-olmadığını yoxlayın və ya nömrəni əl ilə yazın.',
+  'number.transportHint': 'Metro və nəqliyyat kartları çiplə işləyir, onları əlavə etmək olmur.',
+  'number.payment.title': 'Bu bank kartına oxşayır',
+  'number.payment.body':
+    'Foltiva bonus və endirim kartları üçündür. Bank kartı nömrəsini burada saxlamayın: telefonunuzu görən hər kəs onu oxuya bilər.',
+  'number.payment.confirm': 'Yenə də saxla',
+  'share.receivedBanner': 'Sizinlə paylaşılıb: yoxlayın və pulqabınıza saxlayın.',
+  'share.inPerson.title': 'Üzbəüz paylaş',
+  'share.inPerson.show': 'Dosta QR göstər',
+  'share.inPerson.hide': 'QR-ı gizlət',
+  'share.inPerson.hint': 'Dostunuz Foltiva-da + düyməsinə basır, «Kamera ilə skan et»i seçib bu koda tutur.',
   'about.title': 'Foltiva haqqında',
   'about.body':
     'Foltiva loyallıq, üzvlük və mağaza kartlarınız üçün universal pulqabıdır. Bu ödəniş tətbiqi, marketpleys və ya loyallıq proqramı deyil — sadəcə mövcud kartlarınız üçün sürətli və məxfi bir yerdir.',

@@ -85,8 +85,9 @@ const sanitize = (draft: CardDraft): CardDraft => ({
   balanceUnit: draft.balanceUnit?.trim().slice(0, 16) || null,
   description: draft.description?.trim() || null,
   notes: draft.notes?.trim() || null,
-  barcodeValue: draft.barcodeFormat ? draft.barcodeValue : null,
-  barcodeFormat: draft.barcodeValue ? draft.barcodeFormat : null,
+  // A value without a format is a "number only" card (no barcode, the number is shown at the till).
+  barcodeValue: draft.barcodeValue?.trim() || null,
+  barcodeFormat: draft.barcodeValue?.trim() ? draft.barcodeFormat : null,
 });
 
 export const useWalletStore = create<WalletState>((set, get) => ({

@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Copy, Maximize2, Pencil, ScanLine, Star, Trash2 } from 'lucide-react-native';
+import { Copy, Maximize2, Pencil, QrCode, ScanLine, Share2, Star, Trash2 } from 'lucide-react-native';
+import { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +10,7 @@ import { AppText } from '@/components/AppText';
 import { BalancePanel } from '@/components/BalancePanel';
 import { BarcodeView } from '@/components/BarcodeView';
 import { Button } from '@/components/Button';
+import { CardShareImage, type ShareImageRef } from '@/components/CardShareImage';
 import { CardVisual } from '@/components/CardVisual';
 import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
@@ -21,6 +23,7 @@ import { useCategories } from '@/hooks/useCategories';
 import { useT } from '@/hooks/useT';
 import { localeTag } from '@/i18n';
 import { haptics } from '@/services/hapticsService';
+import { cardShareLink, shareCard } from '@/services/shareCardService';
 import { useSettingsStore } from '@/store/settingsStore';
 import { toast } from '@/store/toastStore';
 import { purgeCardImages, useWalletStore } from '@/store/walletStore';
@@ -41,6 +44,9 @@ export const CardDetailScreen = () => {
   const toggleFavorite = useWalletStore((s) => s.toggleFavorite);
   const deleteCard = useWalletStore((s) => s.deleteCard);
   const restoreCard = useWalletStore((s) => s.restoreCard);
+  const shareRef = useRef<ShareImageRef>(null);
+  const [sharing, setSharing] = useState(false);
+  const [showShareQr, setShowShareQr] = useState(false);
 
   if (!card) {
     return (
@@ -54,7 +60,8 @@ export const CardDetailScreen = () => {
   const category = byId[card.categoryId];
   const contentWidth = Math.min(width, 560) - 40;
   const hasCode = !!card.barcodeValue && !!card.barcodeFormat;
-  const canPresent = hasCode || !!card.imageUri;
+  const numberOnly = !!card.barcodeValue && !card.barcodeFormat;
+  const canPresent = hasCode || numberOnly || !!card.imageUri;
 
   const present = () => {
     haptics.medium();
@@ -104,6 +111,24 @@ export const CardDetailScreen = () => {
     toast.success(`${t('card.copyCode')} ✓`);
   };
 
+  const onShare = async () => {
+    if (sharing) return;
+    haptics.light();
+    setSharing(true);
+    try {
+      const message = t('card.shareText', {
+        name: card.name,
+        number: formatCodeForDisplay(card.barcodeValue ?? ''),
+        link: cardShareLink(card, category) ?? '',
+      });
+      await shareCard(shareRef, card, message);
+    } catch {
+      toast.error(t('card.shareFailed'));
+    } finally {
+      setSharing(false);
+    }
+  };
+
   const fmtDate = (ts: number) =>
     new Date(ts).toLocaleDateString(localeTag(language), { year: 'numeric', month: 'short', day: 'numeric' });
 
@@ -112,6 +137,7 @@ export const CardDetailScreen = () => {
       <ScreenHeader
         trailing={
           <>
+            {card.barcodeValue ? <IconButton icon={Share2} onPress={onShare} label={t('card.share')} /> : null}
             <IconButton
               icon={Star}
               onPress={onFavorite}
@@ -127,6 +153,16 @@ export const CardDetailScreen = () => {
           </>
         }
       />
+      {card.barcodeValue ? (
+        <View
+          style={styles.offscreen}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <CardShareImage ref={shareRef} card={card} category={category} categoryName={label(category)} />
+        </View>
+      ) : null}
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
         <Animated.View entering={FadeInDown.duration(300)}>
           <PressableScale
@@ -155,6 +191,30 @@ export const CardDetailScreen = () => {
           <Animated.View entering={FadeInDown.delay(80).duration(300)} style={styles.codeBlock}>
             <PressableScale onPress={present} scaleTo={0.98} accessibilityHint={t('card.showCode')}>
               <BarcodeView format={card.barcodeFormat!} value={card.barcodeValue!} width={contentWidth} />
+            </PressableScale>
+            <Button label={t('card.showCode')} icon={Maximize2} onPress={present} />
+          </Animated.View>
+        ) : numberOnly ? (
+          <Animated.View entering={FadeInDown.delay(80).duration(300)} style={styles.codeBlock}>
+            <PressableScale
+              onPress={present}
+              scaleTo={0.98}
+              accessibilityHint={t('card.showCode')}
+              style={[styles.numberBox, { backgroundColor: '#FFFFFF', borderRadius: radius.lg, width: contentWidth }]}
+            >
+              <AppText
+                variant="mono"
+                color="#111214"
+                align="center"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={styles.numberText}
+              >
+                {formatCodeForDisplay(card.barcodeValue!)}
+              </AppText>
+              <AppText variant="caption" color="#6B7280" align="center">
+                {t('number.only')}
+              </AppText>
             </PressableScale>
             <Button label={t('card.showCode')} icon={Maximize2} onPress={present} />
           </Animated.View>
@@ -192,12 +252,38 @@ export const CardDetailScreen = () => {
 
         <BalancePanel card={card} />
 
+        {card.barcodeValue ? (
+          <ListGroup title={t('share.inPerson.title')}>
+            <ListRow
+              icon={QrCode}
+              title={showShareQr ? t('share.inPerson.hide') : t('share.inPerson.show')}
+              subtitle={t('share.inPerson.hint')}
+              onPress={() => {
+                haptics.selection();
+                setShowShareQr((v) => !v);
+              }}
+              chevron={false}
+            />
+          </ListGroup>
+        ) : null}
+        {showShareQr && card.barcodeValue ? (
+          <Animated.View entering={FadeInDown.duration(250)} style={styles.codeBlock}>
+            <BarcodeView
+              format="qr"
+              value={cardShareLink(card, category) ?? ''}
+              width={contentWidth}
+              maxMatrixSize={Math.min(contentWidth, 280)}
+              showValue={false}
+            />
+          </Animated.View>
+        ) : null}
+
         <ListGroup title={t('card.details')}>
           <ListRow title={t('form.category')} value={label(category)} chevron={false} />
           {hasCode ? (
             <ListRow title={t('card.codeType')} value={FORMAT_BY_ID[card.barcodeFormat!].label} chevron={false} />
           ) : null}
-          {hasCode ? (
+          {hasCode || numberOnly ? (
             <ListRow
               title={t('card.number')}
               subtitle={formatCodeForDisplay(card.barcodeValue!)}
@@ -230,6 +316,9 @@ export const CardDetailScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  offscreen: { position: 'absolute', left: -10000, top: 0 },
+  numberBox: { paddingVertical: 22, paddingHorizontal: 16, gap: 6, alignItems: 'center' },
+  numberText: { fontSize: 22, lineHeight: 28, letterSpacing: 1, fontWeight: '700' },
   flex: { flex: 1 },
   content: { paddingHorizontal: 20, gap: 20, paddingTop: 4, maxWidth: 600, width: '100%', alignSelf: 'center' },
   codeBlock: { gap: 14 },

@@ -29,14 +29,14 @@ import { PressableScale } from '@/components/PressableScale';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { TextField } from '@/components/TextField';
 import { FORMAT_BY_ID } from '@/constants/barcodeFormats';
-import { CARD_ICONS, OTHER_CATEGORY_ID } from '@/constants/categories';
+import { BUILT_IN_CATEGORIES, CARD_ICONS, OTHER_CATEGORY_ID } from '@/constants/categories';
 import { ALL_CARD_COLORS, CARD_COLORS, DEFAULT_CARD_COLOR } from '@/constants/colors';
 import { canUseOption } from '@/entitlements/plans';
 import { useCard } from '@/hooks/useCard';
 import { useCategories } from '@/hooks/useCategories';
 import { useT } from '@/hooks/useT';
 import type { TranslationKey } from '@/i18n';
-import { normalizeBarcodeValue, parseFormat } from '@/services/barcodeService';
+import { normalizeBarcodeValue, parseFormat, type ValidationResult } from '@/services/barcodeService';
 import { haptics } from '@/services/hapticsService';
 import { useEntitlementStore } from '@/store/entitlementStore';
 import { toast } from '@/store/toastStore';
@@ -46,11 +46,14 @@ import { useTheme } from '@/theme/ThemeProvider';
 import { confirm } from '@/utils/confirm';
 import type { BarcodeFormat, CardDesign, CardDraft, CategoryIconName } from '@/types';
 import { amountToInput, parseAmount } from '@/utils/balance';
+import { looksLikePaymentCard } from '@/utils/cardNumber';
+import { guessCategoryFromName } from '@/utils/cardRecognition';
 import { hasValidGs1CheckDigit } from '@/utils/checksum';
 import { isHexColor } from '@/utils/color';
+import { formatCodeForDisplay } from '@/utils/text';
 
 /** `nocode` starts with the barcode switch off (e.g. saving a photo as a code-less card). */
-type Mode = 'scan' | 'photo' | 'manual' | 'nocode' | 'edit';
+type Mode = 'scan' | 'photo' | 'manual' | 'nocode' | 'shared' | 'edit';
 
 type Params = {
   mode?: string;
@@ -62,6 +65,14 @@ type Params = {
   /** Read from the card during a camera scan. */
   name?: string;
   color?: string;
+  /** "1": the code is a printed number with no barcode (read from a photo, or typed). */
+  numberOnly?: string;
+};
+
+/** A printed number shown as text at the till: spaces tidied, at most 64 characters. */
+const normalizeNumber = (value: string): ValidationResult => {
+  const v = value.replace(/\s+/g, ' ').trim();
+  return v ? { ok: true, value: v.slice(0, 64) } : { ok: false, errorKey: 'barcode.error.empty' };
 };
 
 /** Suggests a symbology from what the user typed, until they pick one explicitly. */
@@ -88,13 +99,14 @@ export const CardFormScreen = () => {
   const editing = useCard(params.id);
   const mode: Mode = editing
     ? 'edit'
-    : ((['scan', 'photo', 'manual', 'nocode'] as const).find((m) => m === params.mode) ?? 'manual');
+    : ((['scan', 'photo', 'manual', 'nocode', 'shared'] as const).find((m) => m === params.mode) ?? 'manual');
   const initialFormat = parseFormat(params.format);
 
   const initial = useMemo(
     () => ({
       name: editing?.name ?? (params.name ? params.name.slice(0, 40) : ''),
       hasCode: editing ? !!editing.barcodeValue : mode !== 'nocode',
+      numberOnly: editing ? !!editing.barcodeValue && !editing.barcodeFormat : params.numberOnly === '1',
       code: editing?.barcodeValue ?? params.code ?? '',
       format: editing?.barcodeFormat ?? initialFormat ?? ('code128' as BarcodeFormat),
       categoryId:
@@ -119,7 +131,10 @@ export const CardFormScreen = () => {
   const [code, setCode] = useState(initial.code);
   const [format, setFormat] = useState<BarcodeFormat>(initial.format);
   const [formatTouched, setFormatTouched] = useState(!!editing || !!initialFormat);
+  const [numberOnly, setNumberOnly] = useState(initial.numberOnly);
   const [categoryId, setCategoryId] = useState(initial.categoryId);
+  // Until the user picks a category, it follows the typed name ("Bravo" → Supermarket).
+  const [categoryTouched, setCategoryTouched] = useState(!!editing || initial.categoryId !== OTHER_CATEGORY_ID);
   const [color, setColor] = useState(isHexColor(initial.color) ? initial.color : DEFAULT_CARD_COLOR);
   const [design, setDesign] = useState<CardDesign>(initial.design);
   const [icon, setIcon] = useState<CategoryIconName | null>(initial.icon);
@@ -152,6 +167,14 @@ export const CardFormScreen = () => {
     }, [categories]),
   );
 
+  const onNameChange = (value: string) => {
+    setName(value);
+    if (categoryTouched) return;
+    const key = guessCategoryFromName(value);
+    const guessed = key ? BUILT_IN_CATEGORIES.find((c) => c.key === key)?.id : undefined;
+    setCategoryId(guessed && byId[guessed] ? guessed : OTHER_CATEGORY_ID);
+  };
+
   const onCodeChange = (value: string) => {
     setCode(value);
     if (!formatTouched) {
@@ -160,7 +183,10 @@ export const CardFormScreen = () => {
     }
   };
 
-  const validation = useMemo(() => (hasCode ? normalizeBarcodeValue(format, code) : null), [hasCode, format, code]);
+  const validation = useMemo(
+    () => (!hasCode ? null : numberOnly ? normalizeNumber(code) : normalizeBarcodeValue(format, code)),
+    [hasCode, numberOnly, format, code],
+  );
   const nameError = submitted && !name.trim() ? t('form.nameRequired') : null;
   const balanceValue = balanceText.trim() ? parseAmount(balanceText) : null;
   const balanceError = balanceText.trim() && balanceValue === null ? t('form.balanceInvalid') : null;
@@ -193,6 +219,7 @@ export const CardFormScreen = () => {
   const dirty =
     name !== initial.name ||
     hasCode !== initial.hasCode ||
+    numberOnly !== initial.numberOnly ||
     code !== initial.code ||
     format !== initial.format ||
     categoryId !== initial.categoryId ||
@@ -207,8 +234,10 @@ export const CardFormScreen = () => {
     logoUri !== initial.logoUri;
 
   const close = useCallback(() => {
-    if (!dirty || savedRef.current) {
-      router.back();
+    // Opened from a link with nothing underneath: go to the wallet instead of nowhere.
+    const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
+    if (!dirty || savedRef.current || mode === 'shared') {
+      leave();
       return;
     }
     confirm({
@@ -218,9 +247,9 @@ export const CardFormScreen = () => {
       cancelLabel: t('common.cancel'),
       destructive: true,
     }).then((ok) => {
-      if (ok) router.back();
+      if (ok) leave();
     });
-  }, [dirty, router, t]);
+  }, [dirty, mode, router, t]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -256,10 +285,22 @@ export const CardFormScreen = () => {
       haptics.error();
       return;
     }
+    const value = hasCode && validation?.ok ? validation.value : null;
+    // Foltiva is for loyalty cards: warn before a bank card number is stored (never blocks).
+    if (value && value !== initial.code && looksLikePaymentCard(value)) {
+      const ok = await confirm({
+        title: t('number.payment.title'),
+        message: t('number.payment.body'),
+        confirmLabel: t('number.payment.confirm'),
+        cancelLabel: t('common.cancel'),
+        destructive: true,
+      });
+      if (!ok) return;
+    }
     const draft: CardDraft = {
       name,
-      barcodeValue: hasCode && validation?.ok ? validation.value : null,
-      barcodeFormat: hasCode && validation?.ok ? format : null,
+      barcodeValue: value,
+      barcodeFormat: value && !numberOnly ? format : null,
       categoryId,
       color,
       design,
@@ -351,7 +392,13 @@ export const CardFormScreen = () => {
               categoryName={label(category)}
               size="hero"
             />
-            {hasCode && previewValue ? (
+            {hasCode && previewValue && numberOnly ? (
+              <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.barcodePreview}>
+                <AppText variant="mono" selectable style={styles.numberPreview}>
+                  {formatCodeForDisplay(previewValue)}
+                </AppText>
+              </Animated.View>
+            ) : hasCode && previewValue ? (
               <Animated.View entering={FadeIn} exiting={FadeOut} style={styles.barcodePreview}>
                 <BarcodeView
                   format={format}
@@ -364,10 +411,18 @@ export const CardFormScreen = () => {
             ) : null}
           </View>
 
+          {mode === 'shared' ? (
+            <View style={[styles.detected, { backgroundColor: colors.accentSoft, borderRadius: radius.md }]}>
+              <AppText variant="caption" color="accent">
+                {t('share.receivedBanner')}
+              </AppText>
+            </View>
+          ) : null}
+
           {mode === 'scan' || mode === 'photo' ? (
             <View style={[styles.detected, { backgroundColor: colors.accentSoft, borderRadius: radius.md }]}>
               <AppText variant="caption" color="accent">
-                {t('form.scannedFrom', { format: FORMAT_BY_ID[format].label })}
+                {numberOnly ? t('number.readFromPhoto') : t('form.scannedFrom', { format: FORMAT_BY_ID[format].label })}
               </AppText>
             </View>
           ) : null}
@@ -375,7 +430,7 @@ export const CardFormScreen = () => {
           <TextField
             label={t('form.name')}
             value={name}
-            onChangeText={setName}
+            onChangeText={onNameChange}
             placeholder={t('form.namePlaceholder')}
             error={nameError}
             autoCapitalize="words"
@@ -387,7 +442,10 @@ export const CardFormScreen = () => {
           <Section title={t('form.category')}>
             <CategoryPicker
               value={categoryId}
-              onChange={setCategoryId}
+              onChange={(id) => {
+                setCategoryTouched(true);
+                setCategoryId(id);
+              }}
               onCreate={() => router.push('/categories/form')}
             />
           </Section>
@@ -416,27 +474,47 @@ export const CardFormScreen = () => {
             </View>
             {hasCode ? (
               <Animated.View entering={FadeIn} style={styles.codeFields}>
-                <Section title={t('form.format')}>
-                  <FormatPicker
-                    value={format}
-                    onChange={(f) => {
-                      setFormat(f);
-                      setFormatTouched(true);
+                <View style={styles.switchRow}>
+                  <View style={styles.flex}>
+                    <AppText variant="body">{t('number.only')}</AppText>
+                    <AppText variant="caption" color="textTertiary">
+                      {t('number.onlyHint')}
+                    </AppText>
+                  </View>
+                  <Switch
+                    value={numberOnly}
+                    onValueChange={(v) => {
+                      haptics.selection();
+                      setNumberOnly(v);
                     }}
+                    trackColor={{ true: colors.accent, false: colors.borderStrong }}
+                    thumbColor="#FFFFFF"
+                    accessibilityLabel={t('number.only')}
                   />
-                </Section>
+                </View>
+                {numberOnly ? null : (
+                  <Section title={t('form.format')}>
+                    <FormatPicker
+                      value={format}
+                      onChange={(f) => {
+                        setFormat(f);
+                        setFormatTouched(true);
+                      }}
+                    />
+                  </Section>
+                )}
                 <TextField
-                  label={t('form.code')}
+                  label={numberOnly ? t('number.label') : t('form.code')}
                   value={code}
                   onChangeText={onCodeChange}
                   placeholder={t('form.codePlaceholder')}
-                  hint={t(FORMAT_BY_ID[format].hintKey as TranslationKey)}
+                  hint={numberOnly ? t('number.fieldHint') : t(FORMAT_BY_ID[format].hintKey as TranslationKey)}
                   error={codeError}
-                  keyboardType={FORMAT_BY_ID[format].numeric ? 'number-pad' : 'default'}
-                  autoCapitalize={format === 'code39' || format === 'code93' ? 'characters' : 'none'}
+                  keyboardType={numberOnly || FORMAT_BY_ID[format].numeric ? 'number-pad' : 'default'}
+                  autoCapitalize={!numberOnly && (format === 'code39' || format === 'code93') ? 'characters' : 'none'}
                   autoCorrect={false}
                   mono
-                  multiline={FORMAT_BY_ID[format].kind === 'matrix'}
+                  multiline={!numberOnly && FORMAT_BY_ID[format].kind === 'matrix'}
                 />
                 {duplicate ? (
                   <Button
@@ -706,6 +784,7 @@ const styles = StyleSheet.create({
   headerSave: { paddingHorizontal: 6, paddingVertical: 8 },
   preview: { gap: 12 },
   barcodePreview: { alignItems: 'center' },
+  numberPreview: { fontSize: 24, lineHeight: 30, letterSpacing: 2, textAlign: 'center', paddingVertical: 8 },
   detected: { paddingHorizontal: 12, paddingVertical: 8, alignSelf: 'flex-start' },
   section: { gap: 8 },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between' },

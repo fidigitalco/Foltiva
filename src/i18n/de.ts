@@ -234,7 +234,7 @@ export const de: Dictionary = {
   'cat.food': 'Essen & Kaffee',
   'cat.fashion': 'Mode',
   'cat.beauty': 'Beauty',
-  'cat.pharmacy': 'Apotheke & Drogerie',
+  'cat.pharmacy': 'Apotheke & Gesundheit',
   'cat.fitness': 'Fitness',
   'cat.travel': 'Reisen',
   'cat.entertainment': 'Unterhaltung',
@@ -418,6 +418,29 @@ export const de: Dictionary = {
   'privacy.feedback.body':
     '„Feedback senden“ öffnet deine eigene Mail-App mit einer fertigen Nachricht. Nichts wird gesendet, bevor du auf Senden tippst, und Karten und Belege sind nie enthalten.',
 
+  'card.share': 'Karte teilen',
+  'card.shareText': '{name}-Karte: {number}\nZu Foltiva hinzufügen: {link}',
+  'card.shareFailed': 'Karte konnte nicht geteilt werden',
+  'number.only': 'Nur Nummer (kein Barcode)',
+  'number.onlyHint':
+    'Für Karten mit nur einer aufgedruckten Nummer: Sie wird an der Kasse groß angezeigt und vom Kassierer eingetippt.',
+  'number.label': 'Kartennummer',
+  'number.fieldHint': 'Die auf der Karte gedruckte Nummer',
+  'number.readFromPhoto': 'Nummer aus dem Foto gelesen: vor dem Speichern prüfen',
+  'number.presentHint': 'Zeig diese Nummer an der Kasse',
+  'number.scanButton': 'Kein Barcode? Nummer lesen',
+  'number.notFound':
+    'Keine Kartennummer gefunden. Prüfe die Rückseite auf einen kleinen Barcode oder tippe die Nummer ein.',
+  'number.transportHint': 'Metro- und ÖPNV-Karten nutzen einen Chip und können nicht hinzugefügt werden.',
+  'number.payment.title': 'Das sieht nach einer Bankkarte aus',
+  'number.payment.body':
+    'Foltiva ist für Kunden- und Rabattkarten. Speichere hier keine Bankkartennummern: Jeder, der dein Handy sieht, könnte sie lesen.',
+  'number.payment.confirm': 'Trotzdem speichern',
+  'share.receivedBanner': 'Mit dir geteilt: prüfen und in deiner Wallet speichern.',
+  'share.inPerson.title': 'Persönlich teilen',
+  'share.inPerson.show': 'QR einem Freund zeigen',
+  'share.inPerson.hide': 'QR ausblenden',
+  'share.inPerson.hint': 'Dein Freund öffnet Foltiva → Hinzufügen → Scannen und hält die Kamera auf diesen Code.',
   'about.title': 'Über Foltiva',
   'about.body':
     'Foltiva ist eine universelle Wallet für deine Kunden-, Mitglieds- und Händlerkarten. Es ist keine Bezahl-App, kein Marktplatz und kein Bonusprogramm – nur ein schnelles, privates Zuhause für die Karten, die du schon hast.',

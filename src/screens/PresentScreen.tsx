@@ -17,6 +17,7 @@ import { haptics } from '@/services/hapticsService';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useFeedbackStore } from '@/store/feedbackStore';
 import { useWalletStore } from '@/store/walletStore';
+import { formatCodeForDisplay } from '@/utils/text';
 
 const H_PAD = 16;
 
@@ -54,6 +55,8 @@ export const PresentScreen = () => {
 
   const close = () => router.back();
   const hasCode = !!card?.barcodeValue && !!card.barcodeFormat;
+  // A printed number with no barcode: shown large so the cashier can type it.
+  const numberOnly = !!card?.barcodeValue && !card.barcodeFormat;
   const isLinear = hasCode && FORMAT_BY_ID[card.barcodeFormat!].kind === 'linear';
   const rotated = isLinear && rotatedPref;
   const available = Math.min(width, 700) - H_PAD * 2;
@@ -119,6 +122,23 @@ export const PresentScreen = () => {
             barHeight={Math.min(200, height * 0.25)}
             maxMatrixSize={Math.min(available, height * 0.5, 340)}
           />
+        ) : numberOnly ? (
+          <>
+            <AppText
+              variant="mono"
+              color="#111214"
+              align="center"
+              selectable
+              adjustsFontSizeToFit
+              numberOfLines={2}
+              style={[styles.number, { maxWidth: available }]}
+            >
+              {formatCodeForDisplay(card.barcodeValue!)}
+            </AppText>
+            <AppText variant="caption" color="#6B7280" align="center">
+              {t('number.presentHint')}
+            </AppText>
+          </>
         ) : card.imageUri ? (
           <>
             <Image
@@ -191,6 +211,7 @@ export const PresentScreen = () => {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: '#FFFFFF' },
+  number: { fontSize: 40, lineHeight: 50, letterSpacing: 3, fontWeight: '700' },
   top: {
     height: 56,
     paddingHorizontal: H_PAD,

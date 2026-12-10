@@ -235,7 +235,7 @@ export const fr: Dictionary = {
   'cat.food': 'Restauration & Café',
   'cat.fashion': 'Mode',
   'cat.beauty': 'Beauté',
-  'cat.pharmacy': 'Pharmacie',
+  'cat.pharmacy': 'Pharmacie & santé',
   'cat.fitness': 'Sport',
   'cat.travel': 'Voyage',
   'cat.entertainment': 'Divertissement',
@@ -421,6 +421,29 @@ export const fr: Dictionary = {
   'privacy.feedback.body':
     '« Envoyer un avis » ouvre votre propre app Mail avec le message prêt. Rien n’est envoyé avant que vous appuyiez sur Envoyer, et vos cartes et tickets ne sont jamais inclus.',
 
+  'card.share': 'Partager la carte',
+  'card.shareText': 'Carte {name} : {number}\nAjouter à Foltiva : {link}',
+  'card.shareFailed': 'Impossible de partager la carte',
+  'number.only': 'Numéro seul (sans code-barres)',
+  'number.onlyHint':
+    'Pour les cartes avec seulement un numéro imprimé : il s’affiche en grand en caisse pour que le caissier le saisisse.',
+  'number.label': 'Numéro de carte',
+  'number.fieldHint': 'Le numéro imprimé sur la carte',
+  'number.readFromPhoto': 'Numéro lu sur la photo : vérifiez-le avant d’enregistrer',
+  'number.presentHint': 'Montrez ce numéro au caissier',
+  'number.scanButton': 'Pas de code-barres ? Lire le numéro',
+  'number.notFound':
+    'Aucun numéro trouvé. Vérifiez s’il y a un petit code-barres au dos de la carte, ou saisissez le numéro.',
+  'number.transportHint': 'Les cartes de métro et de transport utilisent une puce et ne peuvent pas être ajoutées.',
+  'number.payment.title': 'Cela ressemble à une carte bancaire',
+  'number.payment.body':
+    'Foltiva est conçu pour les cartes de fidélité et de réduction. N’enregistrez pas de numéros de carte bancaire : toute personne qui voit votre téléphone pourrait les lire.',
+  'number.payment.confirm': 'Enregistrer quand même',
+  'share.receivedBanner': 'Partagée avec vous : vérifiez-la et enregistrez-la.',
+  'share.inPerson.title': 'Partager en personne',
+  'share.inPerson.show': 'Montrer le QR à un ami',
+  'share.inPerson.hide': 'Masquer le QR',
+  'share.inPerson.hint': 'Votre ami ouvre Foltiva → Ajouter → Scanner et vise ce code.',
   'about.title': 'À propos de Foltiva',
   'about.body':
     'Foltiva est un portefeuille universel pour vos cartes de fidélité, de membre et de magasin. Ce n’est ni une app de paiement, ni une place de marché, ni un programme de fidélité — simplement un espace rapide et privé pour les cartes que vous possédez déjà.',

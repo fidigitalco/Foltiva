@@ -230,7 +230,7 @@ export const tr: Dictionary = {
   'cat.food': 'Yemek ve Kahve',
   'cat.fashion': 'Moda',
   'cat.beauty': 'Güzellik',
-  'cat.pharmacy': 'Eczane',
+  'cat.pharmacy': 'Eczane ve sağlık',
   'cat.fitness': 'Spor',
   'cat.travel': 'Seyahat',
   'cat.entertainment': 'Eğlence',
@@ -409,6 +409,28 @@ export const tr: Dictionary = {
   'privacy.feedback.body':
     '“Geri bildirim gönder” e-posta uygulamanı hazır mesajla açar. Sen Gönder’e basana kadar hiçbir şey gitmez; kartların ve fişlerin asla eklenmez.',
 
+  'card.share': 'Kartı paylaş',
+  'card.shareText': '{name} kartı: {number}\nFoltiva’ya ekle: {link}',
+  'card.shareFailed': 'Kart paylaşılamadı',
+  'number.only': 'Yalnızca numara (barkodsuz)',
+  'number.onlyHint': 'Üzerinde yalnızca numara olan kartlar için: kasada büyük gösterilir, kasiyer yazar.',
+  'number.label': 'Kart numarası',
+  'number.fieldHint': 'Kartın üzerindeki numara',
+  'number.readFromPhoto': 'Numara fotoğraftan okundu: kaydetmeden önce kontrol edin',
+  'number.presentHint': 'Bu numarayı kasiyere gösterin',
+  'number.scanButton': 'Barkod yok mu? Numarayı oku',
+  'number.notFound':
+    'Kart numarası bulunamadı. Kartın arkasında küçük bir barkod olup olmadığına bakın veya numarayı elle yazın.',
+  'number.transportHint': 'Metro ve ulaşım kartları çiple çalışır, eklenemez.',
+  'number.payment.title': 'Bu bir banka kartına benziyor',
+  'number.payment.body':
+    'Foltiva sadakat ve indirim kartları içindir. Banka kartı numaralarını burada saklamayın: telefonunuzu gören herkes okuyabilir.',
+  'number.payment.confirm': 'Yine de kaydet',
+  'share.receivedBanner': 'Sizinle paylaşıldı: kontrol edip cüzdanınıza kaydedin.',
+  'share.inPerson.title': 'Yüz yüze paylaş',
+  'share.inPerson.show': 'Arkadaşına QR göster',
+  'share.inPerson.hide': 'QR’ı gizle',
+  'share.inPerson.hint': 'Arkadaşınız Foltiva’da Ekle → Tara’yı seçip bu koda tutar.',
   'about.title': 'Foltiva hakkında',
   'about.body':
     'Foltiva; sadakat, üyelik ve mağaza kartların için evrensel bir cüzdandır. Bir ödeme uygulaması, pazar yeri veya sadakat programı değildir — yalnızca zaten sahip olduğun kartlar için hızlı ve gizli bir yuvadır.',

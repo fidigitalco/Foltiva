@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult, type BarcodeType } from 'expo-camera';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Camera, CheckCircle2, Flashlight, FlashlightOff, Keyboard, X } from 'lucide-react-native';
+import { Camera, CheckCircle2, Flashlight, FlashlightOff, Hash, Keyboard, X } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, SlideInDown } from 'react-native-reanimated';
@@ -16,7 +16,10 @@ import { useCategories } from '@/hooks/useCategories';
 import { useT } from '@/hooks/useT';
 import { fromScannerType } from '@/services/barcodeService';
 import { deleteTempFile } from '@/services/imageService';
-import { analyzeCardImage, canReadCardDesign } from '@/services/scanService';
+import { analyzeCardImage, canReadCardDesign, numberOnlyFormParams } from '@/services/scanService';
+import { toast } from '@/store/toastStore';
+import { SHARE_PAGE_URL } from '@/constants/brand';
+import { shareParamsFromScan } from '@/utils/shareLink';
 import { haptics } from '@/services/hapticsService';
 import { useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -96,6 +99,17 @@ export const ScanScreen = () => {
   const onScanned = useCallback(
     (scan: BarcodeScanningResult) => {
       if (lock.current || !scan.data) return;
+      // A friend's card shown as a Foltiva share QR: open it filled in, ready to save.
+      const shared = shareParamsFromScan(scan.data, SHARE_PAGE_URL);
+      if (shared) {
+        lock.current = true;
+        haptics.success();
+        router.push({ pathname: '/add/form', params: shared });
+        setTimeout(() => {
+          lock.current = false;
+        }, 1500);
+        return;
+      }
       const mapped = fromScannerType(String(scan.type), scan.data);
       if (!mapped) return;
       lock.current = true;
@@ -104,7 +118,7 @@ export const ScanScreen = () => {
       scanId.current += 1;
       void readDesign(scanId.current);
     },
-    [readDesign],
+    [readDesign, router],
   );
 
   const rescan = () => {
@@ -146,6 +160,44 @@ export const ScanScreen = () => {
   };
 
   const manual = () => router.replace({ pathname: '/add/form', params: { mode: 'manual' } });
+
+  /** For cards with no barcode: one photo, the printed number read on device, then the form to check it. */
+  const [readingNumber, setReadingNumber] = useState(false);
+  const readNumber = async () => {
+    if (!camera.current || readingNumber) return;
+    haptics.light();
+    lock.current = true;
+    setReadingNumber(true);
+    let uri: string | null = null;
+    try {
+      const photo = await camera.current.takePictureAsync({ quality: 0.8, shutterSound: false });
+      uri = photo?.uri ?? null;
+      const analysis = uri ? await analyzeCardImage(uri) : null;
+      if (!mounted.current) return;
+      if (analysis?.code) {
+        // There was a barcode after all: use it like a live scan.
+        haptics.success();
+        setResult(analysis.code);
+        setDesign({ name: analysis.name, color: analysis.color, categoryId: analysis.categoryId });
+        return;
+      }
+      if (analysis?.printedNumber) {
+        haptics.success();
+        router.push({ pathname: '/add/form', params: numberOnlyFormParams(analysis) });
+        setTimeout(rescan, 400);
+        return;
+      }
+      haptics.warning();
+      toast.info(t('number.notFound'));
+      lock.current = false;
+    } catch {
+      toast.error(t('error.generic'));
+      lock.current = false;
+    } finally {
+      deleteTempFile(uri);
+      if (mounted.current) setReadingNumber(false);
+    }
+  };
 
   const frame = Math.min(width - 64, 320);
 
@@ -247,7 +299,13 @@ export const ScanScreen = () => {
 
       {!result ? (
         <Animated.View entering={FadeIn.delay(300)} style={[styles.bottomBar, { paddingBottom: insets.bottom + 20 }]}>
+          {canReadCardDesign ? (
+            <Button label={t('number.scanButton')} icon={Hash} onPress={readNumber} loading={readingNumber} size="md" />
+          ) : null}
           <Button label={t('scan.manualInstead')} variant="secondary" icon={Keyboard} onPress={manual} size="md" />
+          <AppText variant="caption" color="#FFFFFF" align="center" style={styles.hint}>
+            {t('number.transportHint')}
+          </AppText>
         </Animated.View>
       ) : (
         <Animated.View
@@ -339,7 +397,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   topBarPlain: { paddingHorizontal: 16, height: 56, justifyContent: 'center' },
-  bottomBar: { position: 'absolute', left: 20, right: 20, bottom: 0 },
+  bottomBar: { position: 'absolute', left: 20, right: 20, bottom: 0, gap: 10 },
   sheet: {
     position: 'absolute',
     left: 0,

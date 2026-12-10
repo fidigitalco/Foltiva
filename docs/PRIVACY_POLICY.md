@@ -36,6 +36,11 @@ This information is not transmitted to us or to any third party by the app.
 - **Receipts.** When you scan a receipt, the text is read on your device with Apple's built-in text recognition
   (Vision framework). The receipt image is used only to read it and is then deleted; only the details you confirm
   (store, date, total, items, prices) are saved in the local database. Receipts are never uploaded.
+- **Sharing a card.** When you tap *Share* on a card, Foltiva makes a picture of that card (name, barcode or number)
+  on your device and hands it, with a short text, to the system share sheet. The text contains a link that lets the
+  recipient add the card to their own Foltiva. The card details are in the part of the link after `#`, which browsers
+  do not send to the web server, so the link page (hosted on GitHub Pages) never receives them. The picture and link
+  go only to the app and person you choose; Foltiva does not receive or keep a copy.
 
 You can withdraw camera or photo access at any time in your phone's settings. Manual entry keeps working without it.
 

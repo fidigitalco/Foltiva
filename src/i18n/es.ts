@@ -235,7 +235,7 @@ export const es: Dictionary = {
   'cat.food': 'Comida y café',
   'cat.fashion': 'Moda',
   'cat.beauty': 'Belleza',
-  'cat.pharmacy': 'Farmacia',
+  'cat.pharmacy': 'Farmacia y salud',
   'cat.fitness': 'Deporte',
   'cat.travel': 'Viajes',
   'cat.entertainment': 'Ocio',
@@ -418,6 +418,29 @@ export const es: Dictionary = {
   'privacy.feedback.body':
     '«Enviar comentarios» abre tu propia app de correo con el mensaje listo. No se envía nada hasta que pulses Enviar, y tus tarjetas y tickets nunca se incluyen.',
 
+  'card.share': 'Compartir tarjeta',
+  'card.shareText': 'Tarjeta {name}: {number}\nAñadir a Foltiva: {link}',
+  'card.shareFailed': 'No se pudo compartir la tarjeta',
+  'number.only': 'Solo número (sin código de barras)',
+  'number.onlyHint':
+    'Para tarjetas con solo un número impreso: se muestra en grande en caja para que el cajero lo escriba.',
+  'number.label': 'Número de tarjeta',
+  'number.fieldHint': 'El número impreso en la tarjeta',
+  'number.readFromPhoto': 'Número leído de la foto: revísalo antes de guardar',
+  'number.presentHint': 'Muestra este número al cajero',
+  'number.scanButton': '¿Sin código de barras? Leer el número',
+  'number.notFound':
+    'No se encontró el número. Mira si hay un pequeño código de barras en el reverso o escribe el número.',
+  'number.transportHint': 'Las tarjetas de metro y transporte usan un chip y no se pueden añadir.',
+  'number.payment.title': 'Parece una tarjeta bancaria',
+  'number.payment.body':
+    'Foltiva es para tarjetas de fidelidad y descuento. No guardes aquí números de tarjetas bancarias: cualquiera que vea tu teléfono podría leerlos.',
+  'number.payment.confirm': 'Guardar igualmente',
+  'share.receivedBanner': 'Compartida contigo: revísala y guárdala en tu cartera.',
+  'share.inPerson.title': 'Compartir en persona',
+  'share.inPerson.show': 'Mostrar QR a un amigo',
+  'share.inPerson.hide': 'Ocultar QR',
+  'share.inPerson.hint': 'Tu amigo abre Foltiva → Añadir → Escanear y apunta a este código.',
   'about.title': 'Acerca de Foltiva',
   'about.body':
     'Foltiva es una cartera universal para tus tarjetas de fidelidad, de socio y de tiendas. No es una app de pagos, un marketplace ni un programa de fidelidad: solo un lugar rápido y privado para las tarjetas que ya tienes.',
