@@ -2,11 +2,7 @@
 
 _Last updated: December 2026 · Applies to Foltiva 1.0.0 for iOS and Android_
 
-> **Before publishing:** replace the placeholders in `[brackets]`, host this page at a public URL
-> (both stores require one), and re-check every statement against the build you submit
-> (see `docs/APP_STORE_PRIVACY.md` → "Release checklist").
-
-Foltiva ("the app") is a wallet for loyalty, membership and store cards, published by **[Developer / company name]**
+Foltiva ("the app") is a wallet for loyalty, membership and store cards, published by **fidigital**
 ("we"). Foltiva is built to work without an account, without our own servers and without collecting your card information.
 
 ## 1. Summary
@@ -25,6 +21,7 @@ Foltiva ("the app") is a wallet for loyalty, membership and store cards, publish
 | Cards: name, barcode/QR value and format, color, design, description, notes, favorite flag, dates | Show and present your cards | Local SQLite database in the app's private storage |
 | Card photos and logos you add | Card artwork | App's private document folder |
 | Custom categories | Organize cards | Local database |
+| Receipts you scan or enter: store, date, total, currency, line items and prices | Spending history and price changes | Local database |
 | Preferences: theme, language, haptics, sort order, checkout orientation | Remember your settings | Local database |
 
 This information is not transmitted to us or to any third party by the app.
@@ -36,6 +33,9 @@ This information is not transmitted to us or to any third party by the app.
 - **Photos.** When you choose "Import from photo" or add card artwork, the app reads only the image you pick, using the
   system photo picker. It does not browse or upload your photo library. An image is copied into the app's private
   storage only if you keep it as card artwork.
+- **Receipts.** When you scan a receipt, the text is read on your device with Apple's built-in text recognition
+  (Vision framework). The receipt image is used only to read it and is then deleted; only the details you confirm
+  (store, date, total, items, prices) are saved in the local database. Receipts are never uploaded.
 
 You can withdraw camera or photo access at any time in your phone's settings. Manual entry keeps working without it.
 
@@ -82,12 +82,12 @@ your control on your device.
   Apple's or Google's own rating sheet. Your rating is handled by the store. The counters that decide when to ask (how
   many times you opened checkout mode, first-launch date) are stored only on your device.
 
-## 8. Future in-app purchase (Foltiva Pro)
+## 8. In-app purchase (Foltiva Pro)
 
-Foltiva may later offer an optional one-time "Foltiva Pro" purchase. Purchases would be processed by Apple (App Store) or
-Google (Google Play) under their terms. We would not receive your payment details. **Before Pro launches, this policy will
-be updated** to describe exactly which purchase information is processed, and by whom (for example the store, or a
-purchase-validation service if one is used).
+Foltiva offers an optional one-time "Foltiva Pro" purchase. Payment is processed entirely by Apple (App Store) or Google
+(Google Play) under their terms; we never receive your name, payment details or Apple/Google account information. The app
+asks the store whether Pro was purchased and remembers the answer on your device. There is no Foltiva server and no
+third-party purchase-validation service.
 
 ## 9. Children
 
@@ -105,4 +105,4 @@ If this policy changes, we will update the date above and describe the change in
 
 ## 12. Contact
 
-**[Developer / company name]** · **[contact e-mail]** · **[postal address if required in your jurisdiction]**
+**fidigital** · [appguard2026@gmail.com](mailto:appguard2026@gmail.com)

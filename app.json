@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#101211",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.fidigital.foltiva",
       "infoPlist": {
         "NSCameraUsageDescription": "Foltiva uses the camera to scan the barcode or QR code on your loyalty and membership cards. Scanning happens on your device; nothing is recorded or uploaded.",
