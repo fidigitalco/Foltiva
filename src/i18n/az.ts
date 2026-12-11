@@ -286,6 +286,8 @@ export const az: Dictionary = {
     'Bütün kartlar, şəkillər, xüsusi kateqoriyalar və ayarlar bu cihazdan həmişəlik silinəcək. İxrac etdiyiniz ehtiyat fayllarına və telefonun iCloud və ya Google ehtiyat nüsxələrinə toxunulmur. Bu əməliyyatı geri qaytarmaq olmaz.',
   'settings.erase.button': 'Hamısını sil',
   'settings.erase.done': 'Bütün Foltiva məlumatları silindi',
+  'settings.erase.hint':
+    'Hesab olmadığı üçün silinən məlumatları bərpa etmək mümkün deyil. Silmədən əvvəl «Ehtiyat nüsxəni ixrac et» ilə kartlarınızı fayla saxlayın. Çeklər və alış tarixçəsi ehtiyat nüsxəyə daxil deyil.',
   'backup.export.title': 'Ehtiyat nüsxə ixrac edilsin?',
   'backup.export.body':
     'Ehtiyat nüsxə kart nömrələriniz və şəkillərinizlə şifrələnməmiş adi JSON faylıdır. Faylı əldə edən hər kəs onu oxuya bilər, ona görə təhlükəsiz yerdə saxlayın. Foltiva onu heç yerə yükləmir — hara göndəriləcəyini siz seçirsiniz.',

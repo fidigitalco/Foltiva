@@ -285,6 +285,8 @@ export const tr: Dictionary = {
     'Tüm kartlar, fotoğraflar, özel kategoriler ve ayarlar bu cihazdan kalıcı olarak silinir. Dışa aktardığın yedek dosyaları ve telefonunun iCloud veya Google yedekleri etkilenmez. Bu işlem geri alınamaz.',
   'settings.erase.button': 'Hepsini sil',
   'settings.erase.done': 'Tüm Foltiva verileri silindi',
+  'settings.erase.hint':
+    'Hesap olmadığı için silinen veriler geri getirilemez. Silmeden önce «Yedeği dışa aktar» ile kartlarınızı bir dosyaya kaydedin. Fişler ve alışveriş geçmişi yedeğe dahil değildir.',
   'backup.export.title': 'Yedek dışa aktarılsın mı?',
   'backup.export.body':
     'Yedek, kart numaralarını ve fotoğraflarını içeren şifrelenmemiş düz bir JSON dosyasıdır. Dosyaya sahip olan herkes onu okuyabilir; güvenli bir yerde sakla. Foltiva onu hiçbir yere yüklemez — nereye gideceğini sen seçersin.',

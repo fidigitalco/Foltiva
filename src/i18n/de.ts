@@ -289,6 +289,8 @@ export const de: Dictionary = {
     'Dadurch werden alle Karten, Fotos, eigenen Kategorien und Einstellungen dauerhaft von diesem Gerät gelöscht. Von dir exportierte Backup-Dateien und die iCloud- oder Google-Backups deines Handys sind nicht betroffen. Das kann nicht rückgängig gemacht werden.',
   'settings.erase.button': 'Alles löschen',
   'settings.erase.done': 'Alle Foltiva-Daten wurden gelöscht',
+  'settings.erase.hint':
+    'Es gibt kein Konto, gelöschte Daten lassen sich daher nicht wiederherstellen. Sichere deine Karten vor dem Löschen mit „Backup exportieren“ in einer Datei. Belege und Einkaufsverlauf sind nicht im Backup enthalten.',
   'backup.export.title': 'Backup exportieren?',
   'backup.export.body':
     'Das Backup ist eine einfache, unverschlüsselte JSON-Datei mit deinen Kartennummern und Fotos. Jeder, der die Datei hat, kann sie lesen – bewahre sie also sicher auf. Foltiva lädt sie nicht hoch – du entscheidest, wo sie landet.',

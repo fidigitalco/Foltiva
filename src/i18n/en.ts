@@ -285,6 +285,8 @@ export const en = {
     'This permanently deletes all cards, photos, custom categories and settings from this device. Backup files you exported and your phone’s iCloud or Google backups are not affected. This can’t be undone.',
   'settings.erase.button': 'Erase everything',
   'settings.erase.done': 'All Foltiva data was erased',
+  'settings.erase.hint':
+    'There is no account, so erased data cannot be recovered. Before erasing, use “Export backup” to save your cards to a file. Receipts and purchase history are not included in the backup.',
   'backup.export.title': 'Export backup?',
   'backup.export.body':
     'The backup is a plain, unencrypted JSON file with your card numbers and photos. Anyone who has the file can read it, so keep it somewhere safe. Foltiva doesn’t upload it — you choose where it goes.',

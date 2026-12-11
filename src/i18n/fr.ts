@@ -291,6 +291,8 @@ export const fr: Dictionary = {
     'Toutes les cartes, photos, catégories personnalisées et réglages seront définitivement supprimés de cet appareil. Les fichiers de sauvegarde que vous avez exportés et les sauvegardes iCloud ou Google de votre téléphone ne sont pas concernés. Cette action est irréversible.',
   'settings.erase.button': 'Tout effacer',
   'settings.erase.done': 'Toutes les données Foltiva ont été effacées',
+  'settings.erase.hint':
+    'Il n’y a pas de compte : les données effacées ne peuvent pas être récupérées. Avant d’effacer, utilisez « Exporter une sauvegarde » pour enregistrer vos cartes dans un fichier. Les tickets et l’historique d’achats ne sont pas inclus dans la sauvegarde.',
   'backup.export.title': 'Exporter une sauvegarde ?',
   'backup.export.body':
     'La sauvegarde est un simple fichier JSON non chiffré contenant vos numéros de carte et vos photos. Toute personne disposant du fichier peut le lire : conservez-le en lieu sûr. Foltiva ne l’envoie nulle part — c’est vous qui choisissez sa destination.',

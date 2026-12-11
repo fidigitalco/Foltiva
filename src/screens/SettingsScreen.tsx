@@ -268,6 +268,9 @@ export const SettingsScreen = () => {
               onPress={onRemoveDemo}
             />
           ) : null}
+        </ListGroup>
+
+        <ListGroup footer={t('settings.erase.hint')}>
           <ListRow
             icon={Trash2}
             title={t('settings.erase')}

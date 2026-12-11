@@ -291,6 +291,8 @@ export const es: Dictionary = {
     'Esto elimina de forma permanente todas las tarjetas, fotos, categorías personalizadas y ajustes de este dispositivo. No afecta a las copias de seguridad que hayas exportado ni a las copias de iCloud o Google de tu teléfono. No se puede deshacer.',
   'settings.erase.button': 'Borrar todo',
   'settings.erase.done': 'Se borraron todos los datos de Foltiva',
+  'settings.erase.hint':
+    'No hay cuenta, así que los datos borrados no se pueden recuperar. Antes de borrar, usa «Exportar copia de seguridad» para guardar tus tarjetas en un archivo. Los tickets y el historial de compras no se incluyen en la copia.',
   'backup.export.title': '¿Exportar copia de seguridad?',
   'backup.export.body':
     'La copia de seguridad es un archivo JSON simple y sin cifrar con los números y las fotos de tus tarjetas. Cualquiera que tenga el archivo puede leerlo, así que guárdalo en un lugar seguro. Foltiva no lo sube a ningún sitio: tú eliges adónde va.',
