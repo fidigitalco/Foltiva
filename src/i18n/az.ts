@@ -379,6 +379,7 @@ export const az: Dictionary = {
 
   'settings.feedback': 'Fikir bildir',
   'settings.feedbackBody': 'Növbəti nə əlavə edək, deyin',
+  'settings.telegramSupport': 'Telegram dəstək',
   'feedback.title': 'Fikir bildir',
   'feedback.heroTitle': 'Foltiva-nı birlikdə quraq',
   'feedback.heroBody': 'Hər mesajı oxuyuruq. Növbəti yeniliklər sizin istəklərinizdən seçilir.',

@@ -1,8 +1,9 @@
 import * as Clipboard from 'expo-clipboard';
 import * as StoreReview from 'expo-store-review';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { FEEDBACK_EMAIL, mailtoUrl } from '@/feedback/rules';
+import { telegramSupportUrl } from '@/feedback/telegram';
 
 export type SendResult = 'opened' | 'copied';
 
@@ -44,4 +45,17 @@ export const canRequestStoreReview = async (): Promise<boolean> => {
   } catch {
     return false;
   }
+};
+
+/** Telegram support chat link, or null when no valid bot username is configured (row hidden). */
+export const TELEGRAM_SUPPORT_URL = telegramSupportUrl();
+
+/** Opens the support chat: a new browser tab on the web, Telegram (or the browser) on a phone. */
+export const openTelegramSupport = async (url: string | null = TELEGRAM_SUPPORT_URL): Promise<void> => {
+  if (!url) return;
+  if (Platform.OS === 'web') {
+    window.open(url, '_blank', 'noopener,noreferrer');
+    return;
+  }
+  await Linking.openURL(url);
 };

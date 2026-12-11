@@ -373,6 +373,7 @@ export const ar: Dictionary = {
 
   'settings.feedback': 'إرسال ملاحظات',
   'settings.feedbackBody': 'أخبرنا بما نضيفه لاحقًا',
+  'settings.telegramSupport': 'الدعم عبر Telegram',
   'feedback.title': 'ملاحظات',
   'feedback.heroTitle': 'لنطوّر Foltiva معًا',
   'feedback.heroBody': 'نقرأ كل رسالة. نختار التحديثات القادمة بناءً على طلباتكم.',

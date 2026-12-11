@@ -376,6 +376,7 @@ export const tr: Dictionary = {
 
   'settings.feedback': 'Geri bildirim gönder',
   'settings.feedbackBody': 'Sırada ne olsun, bize söyle',
+  'settings.telegramSupport': 'Telegram destek',
   'feedback.title': 'Geri bildirim',
   'feedback.heroTitle': 'Foltiva’yı birlikte şekillendirelim',
   'feedback.heroBody': 'Her mesajı okuyoruz. Sonraki güncellemeler senin isteklerinden seçiliyor.',

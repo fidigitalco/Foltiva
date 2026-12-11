@@ -377,6 +377,7 @@ export const en = {
 
   'settings.feedback': 'Send feedback',
   'settings.feedbackBody': 'Tell us what to build next',
+  'settings.telegramSupport': 'Telegram support',
   'feedback.title': 'Feedback',
   'feedback.heroTitle': 'Help shape Foltiva',
   'feedback.heroBody': 'Every message is read. The next updates are chosen from what you ask for.',

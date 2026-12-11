@@ -6,6 +6,7 @@ import {
   FolderCog,
   Info,
   MessageSquareHeart,
+  Send,
   Shield,
   Sparkles,
   Trash2,
@@ -25,6 +26,7 @@ import { countLimitedCards, FREE_CARD_LIMIT } from '@/entitlements/plans';
 import { useT } from '@/hooks/useT';
 import { LANGUAGES } from '@/i18n';
 import { BackupError, exportBackup, materializeImages, pickBackupFile } from '@/services/backupService';
+import { openTelegramSupport, TELEGRAM_SUPPORT_URL } from '@/services/feedbackService';
 import { haptics } from '@/services/hapticsService';
 import { useEntitlementStore } from '@/store/entitlementStore';
 import { deviceCurrency, useSettingsStore } from '@/store/settingsStore';
@@ -168,6 +170,13 @@ export const SettingsScreen = () => {
             subtitle={t('settings.feedbackBody')}
             onPress={() => router.push('/settings/feedback')}
           />
+          {TELEGRAM_SUPPORT_URL ? (
+            <ListRow
+              icon={Send}
+              title={t('settings.telegramSupport')}
+              onPress={() => openTelegramSupport().catch(() => toast.error(t('error.generic')))}
+            />
+          ) : null}
         </ListGroup>
 
         <View style={styles.block}>

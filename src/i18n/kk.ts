@@ -380,6 +380,7 @@ export const kk: Dictionary = {
 
   'settings.feedback': 'Пікір жіберу',
   'settings.feedbackBody': 'Келесіде не қосайық, айтыңыз',
+  'settings.telegramSupport': 'Telegram қолдауы',
   'feedback.title': 'Пікір',
   'feedback.heroTitle': 'Foltiva-ны бірге жасайық',
   'feedback.heroBody': 'Әр хабарламаны оқимыз. Келесі жаңартуларды сіздің тілектеріңізге қарай таңдаймыз.',

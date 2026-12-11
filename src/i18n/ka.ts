@@ -381,6 +381,7 @@ export const ka: Dictionary = {
 
   'settings.feedback': 'გამოხმაურების გაგზავნა',
   'settings.feedbackBody': 'გვითხარით, რა დავამატოთ შემდეგ',
+  'settings.telegramSupport': 'Telegram მხარდაჭერა',
   'feedback.title': 'გამოხმაურება',
   'feedback.heroTitle': 'შევქმნათ Foltiva ერთად',
   'feedback.heroBody': 'ყველა შეტყობინებას ვკითხულობთ. შემდეგ განახლებებს თქვენი სურვილებით ვარჩევთ.',

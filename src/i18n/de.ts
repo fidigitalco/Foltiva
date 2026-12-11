@@ -384,6 +384,7 @@ export const de: Dictionary = {
 
   'settings.feedback': 'Feedback senden',
   'settings.feedbackBody': 'Sag uns, was als Nächstes kommen soll',
+  'settings.telegramSupport': 'Telegram-Support',
   'feedback.title': 'Feedback',
   'feedback.heroTitle': 'Gestalte Foltiva mit',
   'feedback.heroBody': 'Wir lesen jede Nachricht. Die nächsten Updates wählen wir nach euren Wünschen aus.',

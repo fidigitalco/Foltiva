@@ -378,6 +378,7 @@ export const ru: Dictionary = {
 
   'settings.feedback': 'Отправить отзыв',
   'settings.feedbackBody': 'Расскажите, что добавить дальше',
+  'settings.telegramSupport': 'Поддержка в Telegram',
   'feedback.title': 'Отзыв',
   'feedback.heroTitle': 'Сделаем Foltiva вместе',
   'feedback.heroBody': 'Мы читаем каждое сообщение. Следующие обновления выбираем по вашим пожеланиям.',
