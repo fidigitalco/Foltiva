@@ -28,3 +28,7 @@ yarn-error.*
 
 # typescript
 *.tsbuildinfo
+
+# Android build outputs
+*.aab
+*.apk
