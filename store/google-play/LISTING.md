@@ -219,7 +219,8 @@ No location, microphone, contacts or advertising ID.
    `https://fidigitalco.github.io/Kardly/privacy/` and `.../Foltiva/privacy/` return 404. Enable it in GitHub
    → repo **Settings → Pages → Source: Deploy from a branch → `claude/laughing-pascal-mi7o0u`, folder `/docs`**.
    The repo was renamed to `Foltiva`, so the URL becomes `https://fidigitalco.github.io/Foltiva/privacy/`.
-   The same site serves the card share page (`/add/`), which the app still points at `.../Kardly/add/`.
+   The same site serves the card share page (`/add/`); the app now points at `.../Foltiva/add/` and still
+   recognises old `.../Kardly/add/` links when they are scanned.
 2. **First release.** Upload `Foltiva-1.0.0.aab` (project root) to **Testing → Internal testing** first, then promote
    to Production. Accept **Play App Signing** when asked.
 3. **New personal developer accounts** must run a **closed test with at least 12 testers for 14 days** before

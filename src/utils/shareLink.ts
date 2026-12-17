@@ -54,9 +54,13 @@ export const parseShareFragment = (linkOrFragment: string): Record<string, strin
  * The new-card form params when a scanned code is a Foltiva share link (a friend showing their card's
  * share QR), whether it is the web link or the foltiva:// link. Null for any other code.
  */
-export const shareParamsFromScan = (value: string, pageUrl: string): Record<string, string> | null => {
+export const shareParamsFromScan = (
+  value: string,
+  pageUrl: string | readonly string[],
+): Record<string, string> | null => {
   const v = value.trim();
-  if (v.startsWith(pageUrl) && v.includes('#')) return parseShareFragment(v);
+  const pages = typeof pageUrl === 'string' ? [pageUrl] : pageUrl;
+  if (pages.some((page) => v.startsWith(page)) && v.includes('#')) return parseShareFragment(v);
   const app = /^foltiva:\/\/add\/shared\?(.*)$/i.exec(v);
   return app ? parseShareFragment(app[1] ?? '') : null;
 };

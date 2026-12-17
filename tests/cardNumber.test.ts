@@ -104,4 +104,7 @@ test('a scanned share QR opens the form; other codes do not', async () => {
   assert.equal(shareParamsFromScan('foltiva://add/shared?n=A&c=1', page)?.name, 'A');
   assert.equal(shareParamsFromScan('2900041183725', page), null);
   assert.equal(shareParamsFromScan('https://example.test/other#n=A&c=1', page), null);
+  const old = buildShareLink('https://old.test/add/', { name: 'Old', code: '1', format: 'code128', categoryKey: null, color: null });
+  assert.equal(shareParamsFromScan(old, [page, 'https://old.test/add/'])?.name, 'Old');
+  assert.equal(shareParamsFromScan(old, page), null);
 });

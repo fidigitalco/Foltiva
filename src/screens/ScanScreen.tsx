@@ -18,7 +18,7 @@ import { fromScannerType } from '@/services/barcodeService';
 import { deleteTempFile } from '@/services/imageService';
 import { analyzeCardImage, canReadCardDesign, numberOnlyFormParams } from '@/services/scanService';
 import { toast } from '@/store/toastStore';
-import { SHARE_PAGE_URL } from '@/constants/brand';
+import { LEGACY_SHARE_PAGE_URLS, SHARE_PAGE_URL } from '@/constants/brand';
 import { shareParamsFromScan } from '@/utils/shareLink';
 import { haptics } from '@/services/hapticsService';
 import { useWalletStore } from '@/store/walletStore';
@@ -100,7 +100,7 @@ export const ScanScreen = () => {
     (scan: BarcodeScanningResult) => {
       if (lock.current || !scan.data) return;
       // A friend's card shown as a Foltiva share QR: open it filled in, ready to save.
-      const shared = shareParamsFromScan(scan.data, SHARE_PAGE_URL);
+      const shared = shareParamsFromScan(scan.data, [SHARE_PAGE_URL, ...LEGACY_SHARE_PAGE_URLS]);
       if (shared) {
         lock.current = true;
         haptics.success();
