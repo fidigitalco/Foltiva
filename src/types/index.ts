@@ -191,3 +191,30 @@ export interface BackupFile {
   /** Optional: absent in older backups. */
   balanceHistory?: BalanceEntry[];
 }
+
+/** A shopping trip: planned at home, ticked off in the store, closed with its receipt. */
+export interface ShoppingList {
+  id: string;
+  /** The loyalty card of the store, offered at checkout. */
+  cardId: string | null;
+  /** Store name for price lookups (the card name, or typed). */
+  merchant: string | null;
+  /** planning → shopping (in the store) → done. */
+  status: 'planning' | 'shopping' | 'done';
+  receiptId: string | null;
+  createdAt: number;
+  startedAt: number | null;
+  completedAt: number | null;
+}
+
+export interface ShoppingItem {
+  id: string;
+  listId: string;
+  position: number;
+  name: string;
+  productKey: string | null;
+  quantity: number;
+  checked: boolean;
+  /** Price per unit expected when the trip started (kept so the comparison shows the plan). */
+  plannedPrice: number | null;
+}

@@ -123,6 +123,33 @@ const MIGRATIONS: ((db: SQLiteDatabase) => Promise<void>)[] = [
       CREATE INDEX IF NOT EXISTS idx_card_uses ON card_uses(card_id, used_at);
     `);
   },
+  // v5 — shopping lists: one list per trip (its store, plan, and the receipt it ended with).
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE IF NOT EXISTS shopping_lists (
+        id TEXT PRIMARY KEY NOT NULL,
+        card_id TEXT,
+        merchant TEXT,
+        status TEXT NOT NULL,
+        receipt_id TEXT,
+        created_at INTEGER NOT NULL,
+        started_at INTEGER,
+        completed_at INTEGER
+      );
+      CREATE INDEX IF NOT EXISTS idx_lists_status ON shopping_lists(status, created_at);
+      CREATE TABLE IF NOT EXISTS shopping_items (
+        id TEXT PRIMARY KEY NOT NULL,
+        list_id TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        product_key TEXT,
+        quantity REAL NOT NULL DEFAULT 1,
+        checked INTEGER NOT NULL DEFAULT 0,
+        planned_price REAL
+      );
+      CREATE INDEX IF NOT EXISTS idx_shopping_items_list ON shopping_items(list_id, position);
+    `);
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

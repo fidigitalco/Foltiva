@@ -1,5 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Camera, ImagePlus, Info, Keyboard, ScanLine, ScanText } from 'lucide-react-native';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
@@ -18,10 +18,13 @@ import {
   scanDocument,
   scanReceipt,
 } from '@/services/receiptService';
-import { DuplicateReceiptError } from '@/store/receiptStore';
+import { DuplicateReceiptError, useReceiptStore } from '@/store/receiptStore';
+import { useShoppingStore } from '@/store/shoppingStore';
 import { toast } from '@/store/toastStore';
 import { useWalletStore } from '@/store/walletStore';
 import { useTheme } from '@/theme/ThemeProvider';
+import type { Receipt } from '@/types';
+import { compareWithReceipt } from '@/utils/shopping';
 
 type Phase = 'idle' | 'reading' | 'unreadable';
 
@@ -32,6 +35,26 @@ export const ReceiptScanScreen = () => {
   const insets = useSafeAreaInsets();
   const { colors, radius } = useTheme();
   const [phase, setPhase] = useState<Phase>('idle');
+  // Opened from a shopping list: the receipt closes that trip and the comparison opens.
+  const { listId } = useLocalSearchParams<{ listId?: string }>();
+
+  const finishTrip = async (receipt: Receipt): Promise<boolean> => {
+    const shopping = useShoppingStore.getState();
+    const list = listId ? shopping.lists.find((l) => l.id === listId && l.status !== 'done') : undefined;
+    if (!list) return false;
+    const receipts = useReceiptStore.getState();
+    if (!receipt.cardId && list.cardId) await receipts.updateReceipt(receipt.id, { cardId: list.cardId });
+    const items = shopping.items[list.id] ?? [];
+    const { missed } = compareWithReceipt(items, receipts.items[receipt.id] ?? [], () => null);
+    // Not on the receipt and not ticked: still to buy, so it waits on the next list.
+    await shopping.finish(
+      list.id,
+      receipt.id,
+      missed.filter((i) => !i.checked).map((i) => i.id),
+    );
+    router.replace({ pathname: '/shopping/[id]', params: { id: list.id } });
+    return true;
+  };
 
   const run = async (source: 'scan' | 'camera' | 'library') => {
     let uri: string | null = null;
@@ -59,12 +82,14 @@ export const ReceiptScanScreen = () => {
     try {
       const receipt = await scanReceipt(uri, useWalletStore.getState().cards);
       haptics.success();
+      if (await finishTrip(receipt).catch(() => false)) return;
       router.replace({ pathname: '/receipt/[id]', params: { id: receipt.id } });
     } catch (e) {
       haptics.warning();
       if (e instanceof DuplicateReceiptError) {
         setPhase('idle');
         toast.info(t('receipt.duplicate'));
+        if (await finishTrip(e.existing).catch(() => false)) return;
         router.replace({ pathname: '/receipt/[id]', params: { id: e.existing.id } });
       } else if (e instanceof ReceiptUnreadableError) {
         setPhase('unreadable');

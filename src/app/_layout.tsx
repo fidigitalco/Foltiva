@@ -68,6 +68,7 @@ const RootNavigator = () => {
           <Stack.Screen name="receipt/manual" options={{ presentation: 'modal' }} />
           <Stack.Screen name="receipt/[id]" />
           <Stack.Screen name="products" />
+          <Stack.Screen name="shopping/[id]" />
         </Stack>
       ) : (
         <BootScreen />

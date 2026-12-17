@@ -1,5 +1,5 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { LayoutGrid, ReceiptText, Settings2, WalletCards, type LucideIcon } from 'lucide-react-native';
+import { LayoutGrid, ReceiptText, Settings2, ShoppingCart, WalletCards, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +9,7 @@ import { AppText } from './AppText';
 
 const ICONS: Record<string, LucideIcon> = {
   index: WalletCards,
+  shopping: ShoppingCart,
   purchases: ReceiptText,
   categories: LayoutGrid,
   settings: Settings2,

@@ -22,6 +22,7 @@ Foltiva ("the app") is a wallet for loyalty, membership and store cards, publish
 | Card photos and logos you add | Card artwork | App's private document folder |
 | Custom categories | Organize cards | Local database |
 | Receipts you scan or enter: store, date, total, currency, line items and prices | Spending history and price changes | Local database |
+| Shopping lists: items, quantities, the chosen store and which receipt closed the trip | Shopping lists and plan-versus-receipt comparison | Local database |
 | Preferences: theme, language, haptics, sort order, checkout orientation | Remember your settings | Local database |
 
 This information is not transmitted to us or to any third party by the app.

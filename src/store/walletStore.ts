@@ -16,6 +16,7 @@ import { createId } from '@/utils/id';
 import { useEntitlementStore } from './entitlementStore';
 import { useFeedbackStore } from './feedbackStore';
 import { useReceiptStore } from './receiptStore';
+import { useShoppingStore } from './shoppingStore';
 import { useSettingsStore } from './settingsStore';
 
 /** Thrown when a free user tries to create a card beyond the free limit. */
@@ -115,6 +116,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
         categoryRepository.getAll(),
         balanceRepository.getAll(),
         useReceiptStore.getState().load(),
+        useShoppingStore.getState().load(),
       ]);
       set({ cards, categories, balanceHistory, status: 'ready' });
     } catch (error) {
@@ -267,6 +269,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
     await cardRepository.removeAll();
     await balanceRepository.removeAll();
     await useReceiptStore.getState().eraseAll();
+    await useShoppingStore.getState().eraseAll();
     await categoryRepository.removeCustom();
     await settingsRepository.clear();
     // Keep the wallet empty afterwards instead of re-adding demo cards.
