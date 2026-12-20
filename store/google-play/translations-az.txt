@@ -1,0 +1,42 @@
+Language: Azerbaijani (az-AZ)
+
+App name:
+Foltiva: Kart Cüzdanı
+
+Short description:
+Endirim kartları, alış siyahısı və çeklər bir yerdə. Hesabsız, oflayn, reklamsız
+
+Full description:
+Foltiva endirim, üzvlük və mağaza kartlarınızı bir yerdə saxlayır və alış-verişi daha ağıllı edir. Hesab lazım deyil, məlumatlarınız heç yerə göndərilmir.
+
+KARTLARINIZ KASSADA HAZIR
+• Kartı barkodunu və ya QR kodunu skan edərək, şəkildən və ya nömrəni yazaraq əlavə edin
+• Kassada kartı açın: barkod bütün ekranı tutur, parlaqlıq artır
+• Seçilmişlər, kateqoriyalar, axtarış və rəngli kart dizaynları
+• Kartı ailənizlə şəkil və ya link kimi paylaşın
+
+ALIŞ-VERİŞ REJİMİ
+• Alış siyahısı hazırlayın və gedəcəyiniz mağazanı seçin
+• Hər məhsul üçün son ödədiyiniz qiyməti və təxmini cəmi görün
+• Məhsul başqa mağazada ucuz olubsa, xəbərdarlıq alın
+• Mağazada məhsulları işarələyin, mağaza kartı bir toxunuş uzaqlıqdadır
+• Alınmayan məhsullar avtomatik növbəti siyahıya keçir
+
+ÇEKLƏR VƏ QİYMƏTLƏR
+• Çekləri məhsulları və qiymətləri ilə saxlayın
+• Alış-verişi planla müqayisə edin: nə aldınız, nəyi unutdunuz, nə əlavə etdiniz
+• Ən çox aldığınız məhsulların qiymət dəyişikliyini izləyin
+
+MƏXFİLİK ƏSASDIR
+• Hesab, qeydiyyat və giriş yoxdur
+• Hər şey telefonunuzda qalır, Foltiva-nın serveri yoxdur
+• Reklam və izləmə yoxdur
+• Tam oflayn işləyir
+• İstədiyiniz vaxt ehtiyat nüsxə faylı çıxarın və yeni telefona köçürün
+• Bütün məlumatları bir toxunuşla silin
+
+Pulsuz: bütün əsas funksiyalarla 10 karta qədər.
+
+Dillər: Azərbaycan, ingilis, türk, rus, ukrayna, alman, fransız, ispan, ərəb, gürcü və qazax.
+
+Sual və ya təklifiniz var? Ayarlar → Fikir bildir bölməsindən bizə yazın.

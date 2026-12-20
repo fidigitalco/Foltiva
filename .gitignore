@@ -32,3 +32,6 @@ yarn-error.*
 # Android build outputs
 *.aab
 *.apk
+
+# Rendered social videos (source: video-renderer/)
+store/**/*.mp4

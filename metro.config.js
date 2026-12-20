@@ -28,4 +28,11 @@ config.server.enhanceMiddleware = (middleware) => (req, res, next) => {
   return middleware(req, res, next);
 };
 
+// video-renderer/ is a separate Remotion project (social videos) with its own node_modules; keep it out of the app bundle.
+const existingBlockList = config.resolver.blockList;
+config.resolver.blockList = [
+  ...(Array.isArray(existingBlockList) ? existingBlockList : existingBlockList ? [existingBlockList] : []),
+  /[/\\]video-renderer[/\\].*/,
+];
+
 module.exports = config;
